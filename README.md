@@ -1,1 +1,21 @@
-# calculadora-de-parciales
+# Proyecto : Calculadora de Parciales
+
+## Descripción de la aplicación web
+
+* Se trata de una aplicación web interactiva que permite a los estudiantes universitarios calcular su promedio ponderado de parciales y proyectar la calificación requerida para aprobar asignaturas.
+
+| Equipo | Rol | Porcentaje |
+| :--- | :--- | :---: |
+| Oscar Estefano Bobadilla Soto | Desarrollador QA | 33.3% |
+| Kiara Bobbio Perez | Desarrollador Fronted | 33.3% |
+| Anderson Josue Hinojosa Huaracha | Desarrollador Backend | 33.3% |
+| | **Total** | **100%** |
+
+| Entregables | URL |
+| :--- | :--- |
+| Repositorio | https://github.com/Estefanoss/calculadora-de-parciales |
+| **Informes** | |
+| lab07 |  |
+| lab08 |  |
+| lab09 |  |
+| Informe Final | |
