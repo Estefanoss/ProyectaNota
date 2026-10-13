@@ -9,7 +9,7 @@
 | Oscar Estefano Bobadilla Soto | Quality Assurance | 33.3% |
 | Kiara Bobbio Perez | Desarrollador Fronted | 33.3% |
 | Anderson Josue Hinojosa Huaracha | Desarrollador Backend | 33.3% |
-| **Total** | **100%** |
+| |**Total** | **100%** |
 
 | Entregables | URL |
 | :--- | :--- |
@@ -19,3 +19,17 @@
 | lab08 |  |
 | lab09 |  |
 | Informe Final | |
+
+## Tecnología Utilizada
+
+| Ítem | Tecnología |
+| :--- | :--- |
+| **Desarrollo** | Git |
+| | Github |
+| **Frontend** | HTML5 |
+| | CSS3 |
+| | JavaScript |
+| **Backend** | NodeJS |
+| | Express |
+| **BD** | SQL |
+| **Despliegue** | Docker |
