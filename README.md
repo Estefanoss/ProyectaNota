@@ -6,10 +6,10 @@
 
 | Equipo | Rol | Porcentaje |
 | :--- | :--- | :---: |
-| Oscar Estefano Bobadilla Soto | Desarrollador QA | 33.3% |
+| Oscar Estefano Bobadilla Soto | Quality Assurance | 33.3% |
 | Kiara Bobbio Perez | Desarrollador Fronted | 33.3% |
 | Anderson Josue Hinojosa Huaracha | Desarrollador Backend | 33.3% |
-| | **Total** | **100%** |
+| **Total** | **100%** |
 
 | Entregables | URL |
 | :--- | :--- |
