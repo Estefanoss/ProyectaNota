@@ -15,7 +15,7 @@
 | :--- | :--- |
 | Repositorio | https://github.com/Estefanoss/calculadora-de-parciales |
 | **Informes** | |
-| lab07 |  |
+| lab07 |  https://github.com/Estefanoss/calculadora-de-parciales/tree/main/Lab07 |
 | lab08 |  |
 | lab09 |  |
 | Informe Final | |
