@@ -1,3 +1,7 @@
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     font-family: Arial, Helvetica, sans-serif;
@@ -6,43 +10,44 @@ body {
     line-height: 1.5;
 }
 
-.contenedor {
-    width: min(1100px, 92%);
-    margin: 0 auto;
-}
-
-.encabezado {
+header, .encabezado {
     background: #17365d;
     color: white;
-    padding: 24px 0;
+    padding: 24px 20px;
+    text-align: center;
 }
 
-.encabezado h1 {
+header h1, .encabezado h1 {
+    margin: 0 0 6px 0;
+}
+
+header p, .encabezado p {
     margin: 0;
-}
-
-.encabezado p {
-    margin-bottom: 0;
     color: #dbeafe;
 }
 
-.tarjeta {
+.container, .contenedor {
+    width: min(1100px, 92%);
+    margin: 30px auto;
+}
+
+.card, .tarjeta {
     background: white;
     padding: 28px;
     border-radius: 12px;
-    box-shadow: 0 4px 16px rgb(15 23 42 / 8%);
-    margin: 28px 0;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    margin-bottom: 28px;
 }
 
-.tarjeta h2 {
+.card h2, .tarjeta h2 {
     margin-top: 0;
 }
 
-.campo {
+.form-group, .campo {
     margin-bottom: 18px;
 }
 
-.campo label {
+.form-group label, .campo label {
     display: block;
     font-weight: bold;
     margin-bottom: 7px;
@@ -54,6 +59,7 @@ input {
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 1rem;
+    transition: border-color 0.2s, outline 0.2s;
 }
 
 input:focus {
@@ -61,7 +67,8 @@ input:focus {
     border-color: #2563eb;
 }
 
-.boton {
+/* Botones universales para tu HTML */
+button, .boton {
     display: inline-block;
     border: 0;
     border-radius: 6px;
@@ -69,56 +76,47 @@ input:focus {
     cursor: pointer;
     font-size: 0.95rem;
     text-decoration: none;
-    margin-right: 5px;
-}
-
-.boton-principal {
     background: #1d4ed8;
     color: white;
+    margin-right: 6px;
+    transition: background 0.2s;
 }
 
-.boton-principal:hover {
+button:hover, .boton-principal:hover {
     background: #1e40af;
 }
 
-.boton-secundario {
-    background: #e2e8f0;
-    color: #1e293b;
+button.secondary, .boton-secundario {
+    background: #64748b;
+    color: white;
 }
 
-.boton-secundario:hover {
-    background: #cbd5e1;
+button.secondary:hover, .boton-secundario:hover {
+    background: #475569;
 }
 
-.boton-peligro {
+button.danger, .boton-peligro {
     background: #b91c1c;
     color: white;
 }
 
-.boton-peligro:hover {
+button.danger:hover, .boton-peligro:hover {
     background: #991b1b;
 }
 
-.boton:disabled {
+button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-.mensaje {
-    min-height: 24px;
-    margin-top: 16px;
-    font-weight: bold;
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
 }
 
-.error {
-    color: #b91c1c;
-}
-
-.success {
-    color: #15803d;
-}
-
-.tabla-contenedor {
+.table-container, .tabla-contenedor {
     overflow-x: auto;
 }
 
@@ -136,29 +134,32 @@ th, td {
 
 th {
     background: #eaf0f8;
+    font-weight: bold;
 }
 
 tr:hover td {
     background: #f8fafc;
 }
 
-.acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+#message, .mensaje {
+    min-height: 24px;
+    margin-top: 16px;
+    font-weight: bold;
 }
 
-.pie {
-    text-align: center;
-    padding: 18px;
-    color: #64748b;
+.error, .mensaje-error {
+    color: #b91c1c;
+}
+
+.success, .mensaje-exito {
+    color: #15803d;
 }
 
 @media (max-width: 600px) {
-    .tarjeta {
+    .card, .tarjeta {
         padding: 18px;
     }
-    .encabezado {
+    header, .encabezado {
         padding: 18px 0;
     }
 }

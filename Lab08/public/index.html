@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de Estudiantes</title>
-    <link rel="stylesheet" href="./css/styles.css">
-    <script src="/js/estudiantes.js" defer></script>
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
     <header class="encabezado">
@@ -34,14 +33,17 @@
                     <input type="text" id="carrera" required>
                 </div>
                 <button type="submit" id="saveButton" class="boton boton-principal">Registrar estudiante</button>
-                <button type="button" id="cancelButton" class="boton boton-secundario" hidden>Cancelar edición</button>
+                <button type="button" id="cancelButton" class="boton boton-secundario" style="display:none;">Cancelar edición</button>
             </form>
-            <div id="message"></div>
+            <div id="message" class="mensaje"></div>
         </section>
 
         <!-- TABLA -->
         <section class="tarjeta">
-            <h2>Lista de estudiantes</h2>
+            <div class="table-header">
+                <h2>Lista de estudiantes</h2>
+                <button type="button" id="refreshButton" class="boton boton-secundario">Actualizar</button>
+            </div>
             <div class="tabla-contenedor">
                 <table>
                     <thead>
@@ -59,5 +61,8 @@
             </div>
         </section>
     </main>
+
+    <!-- Enlace exacto al archivo client.js que tienes en public/js/ -->
+    <script src="/js/client.js"></script>
 </body>
 </html>
