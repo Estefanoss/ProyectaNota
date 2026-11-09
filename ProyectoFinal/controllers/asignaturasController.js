@@ -353,9 +353,24 @@ exports.deleteAsignatura = async (req, res, next) => {
 // 10. Catalogo de ing de sistemas (GET /api/asignaturas/catalogo)
 // Devuelve los cursos oficiales con sus créditos y pesos preconfigurados desde PostgreSQL
 const CATALOGO_RESPALDO_SISTEMAS = [
-  
-];
+    // PRIMER AÑO - PRIMER SEMESTRE
+    { id: 1, codigo: '2501101', ciclo: 'Primer Semestre', nombre_curso: 'Álgebra Lineal', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 30, peso_final: 40 },
+    { id: 2, codigo: '2501102', ciclo: 'Primer Semestre', nombre_curso: 'Estructuras Discretas I', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 35, peso_final: 35 },
+    { id: 3, codigo: '2501103', ciclo: 'Primer Semestre', nombre_curso: 'Introducción al Desarrollo de Software', creditos: 5, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 30, peso_final: 40 },
+    { id: 4, codigo: '2501104', ciclo: 'Primer Semestre', nombre_curso: 'Introducción a la Ingeniería', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 33, peso_parcial2: 33, peso_final: 34 },
+    { id: 5, codigo: '2501105', ciclo: 'Primer Semestre', nombre_curso: 'Relaciones Humanas en Empresas de Desarrollo de Software y Base Tecnológica', creditos: 2, nota_minima_aprobatoria: 10.50, peso_parcial1: 33, peso_parcial2: 33, peso_final: 34 },
+    { id: 6, codigo: '2501106', ciclo: 'Primer Semestre', nombre_curso: 'Metodología del Trabajo Académico', creditos: 2, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 35, peso_final: 35 },
+    { id: 7, codigo: '2501107', ciclo: 'Primer Semestre', nombre_curso: 'Matemática Básica', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 33, peso_parcial2: 33, peso_final: 34 },
 
+    // PRIMER AÑO - SEGUNDO SEMESTRE
+    { id: 8, codigo: '2501208', ciclo: 'Segundo Semestre', nombre_curso: 'Cálculo en una Variable', creditos: 5, nota_minima_aprobatoria: 10.50, peso_parcial1: 33, peso_parcial2: 33, peso_final: 34 },
+    { id: 9, codigo: '2501209', ciclo: 'Segundo Semestre', nombre_curso: 'Estructuras Discretas II', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 35, peso_final: 35 },
+    { id: 10, codigo: '2501210', ciclo: 'Segundo Semestre', nombre_curso: 'Introducción al Desarrollo Web', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 30, peso_final: 40 },
+    { id: 11, codigo: '2501211', ciclo: 'Segundo Semestre', nombre_curso: 'Desarrollo de Software Orientado a Objetos', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 30, peso_final: 40 },
+    { id: 12, codigo: '2501212', ciclo: 'Segundo Semestre', nombre_curso: 'Lingüística, Comprensión y Redacción Académica', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 33, peso_parcial2: 33, peso_final: 34 },
+    { id: 13, codigo: '2501213', ciclo: 'Segundo Semestre', nombre_curso: 'Realidad Nacional', creditos: 2, nota_minima_aprobatoria: 10.50, peso_parcial1: 33, peso_parcial2: 33, peso_final: 34 },
+    { id: 14, codigo: '2501214', ciclo: 'Segundo Semestre', nombre_curso: 'Taller de Narrativa Digital', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 30, peso_parcial2: 35, peso_final: 35 }
+];
 exports.getCatalogoSistemas = async (req, res) => {
     try {
         const result = await db.query(
