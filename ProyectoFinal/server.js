@@ -11,7 +11,7 @@ const { requireAuth } = require('./middleware/authMiddleware');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const SESSION_SECRET = process.env.SESSION_SECRET || 'clave_secreta_desarrollo_temporal_2026';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'clave_secreta_temporal';
 
 // Despliegues en render
 if (process.env.NODE_ENV === 'production') {
@@ -51,7 +51,7 @@ app.get('/register.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
-// El Dashboard está protegido en el servidor además de en el cliente
+// Dashboard  protegido en el servidor además de en el cliente
 app.get('/dashboard.html', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
