@@ -9,7 +9,6 @@
     <script src="/js/dashboard.js" defer></script>
 </head>
 <body>
-    <!-- Barra de navegación superior -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-brand-custom py-3 shadow-sm">
         <div class="container">
             <span class="navbar-brand fw-bold mb-0 h4">ProyectaNota · Panel Académico</span>
@@ -26,7 +25,6 @@
     </nav>
 
     <main class="container my-4">
-        <!-- Tarjetas de Resumen General (KPIs Ponderados del Semestre) -->
         <div class="row g-3 mb-4">
             <div class="col-md-3 col-sm-6">
                 <div class="kpi-card p-3 h-100">
@@ -61,7 +59,6 @@
         <div id="globalAlert" class="alert d-none" role="alert"></div>
 
         <div class="row g-4">
-            <!-- Columna Izquierda: Formulario CRUD + Simulador en Tiempo Real -->
             <div class="col-lg-5">
                 <div class="card border-0 shadow-sm rounded-3">
                     <div class="card-header bg-white py-3 border-bottom">
@@ -71,7 +68,6 @@
                         <form id="courseForm" novalidate>
                                                         <input type="hidden" id="cursoId">
 
-                            <!-- NUEVO: Selector de Malla Curricular de Ingeniería de Sistemas -->
                             <div class="mb-3 p-3 rounded-3" style="background-color: #f0f9ff; border: 1px solid #bae6fd;">
                                 <label for="selectorCatalogoSistemas" class="form-label fw-bold small text-primary mb-1">
                                     Autocompletar Curso de Ingeniería de Sistemas (Pesos Oficiales)
@@ -105,7 +101,7 @@
                                 Configura los pesos (deben sumar 100%) e ingresa las notas que ya tengas. Deja en blanco las evaluaciones futuras para proyectar cuánto necesitas:
                             </p>
 
-                            <!-- Parcial 1 -->
+
                             <div class="row g-2 align-items-center mb-2">
                                 <div class="col-5">
                                     <span class="small fw-semibold">1.° Examen Parcial</span>
@@ -121,7 +117,6 @@
                                 </div>
                             </div>
 
-                            <!-- Parcial 2 -->
                             <div class="row g-2 align-items-center mb-2">
                                 <div class="col-5">
                                     <span class="small fw-semibold">2.° Examen Parcial</span>
@@ -137,7 +132,6 @@
                                 </div>
                             </div>
 
-                            <!-- Examen Final -->
                             <div class="row g-2 align-items-center mb-3">
                                 <div class="col-5">
                                     <span class="small fw-semibold">3.° Fase / Ex. Final</span>
@@ -153,7 +147,6 @@
                                 </div>
                             </div>
 
-                            <!-- Caja de Previsualización Interactiva en Vivo -->
                             <div class="simulador-box mb-3">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <span class="small fw-bold text-primary">Simulador Instantáneo:</span>
@@ -180,7 +173,6 @@
                 </div>
             </div>
 
-            <!-- Columna Derecha: Tabla Dinámica de Asignaturas y Proyecciones -->
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-3 h-100">
                     <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
@@ -214,7 +206,7 @@
 
     <footer class="py-3 text-center text-secondary small border-top bg-white mt-4">
         <div class="container">
-            Escuela Profesional de Ingeniería de Sistemas · Integración Full Stack con Fetch API + Express + PostgreSQL
+            Escuela Profesional de Ingeniería de Sistemas
         </div>
     </footer>
 </body>
