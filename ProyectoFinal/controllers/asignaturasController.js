@@ -1,6 +1,6 @@
 const db = require('../db');
 
-// Catálogo de sistemas (solo los primeros 2 años)
+// CATÁLOGO OFICIAL DE CURSOS DE PRIMER AÑO (INGENIERÍA DE SISTEMAS)
 const CATALOGO_RESPALDO_SISTEMAS = [
     // PRIMER AÑO - PRIMER SEMESTRE
     { id: 1, codigo: '2501101', ciclo: 'Primer Semestre', nombre_curso: 'Álgebra Lineal', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 17, peso_continua1: 13, peso_parcial2: 17, peso_continua2: 13, peso_final: 23, peso_continua3: 17 },
@@ -21,6 +21,7 @@ const CATALOGO_RESPALDO_SISTEMAS = [
     { id: 14, codigo: '2501214', ciclo: 'Segundo Semestre', nombre_curso: 'Taller de Narrativa Digital', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 15, peso_continua1: 15, peso_parcial2: 18, peso_continua2: 17, peso_final: 18, peso_continua3: 17 }
 ];
 
+// CÁLCULO DE PROMEDIO PONDERADO Y PROYECCIÓN 
 function calcularMetricasAsignatura(curso) {
     const notaMinima = Number(curso.nota_minima_aprobatoria ?? 10.5);
 
@@ -94,7 +95,7 @@ function calcularMetricasAsignatura(curso) {
     };
 }
 
-// Validación de entrada para crear/actualizar asignatura
+// Validación de entrada para crear/actualizar asignatura con los 6 pesos y 6 notas
 function validarDatosAsignatura(body) {
     const nombre_curso = String(body.nombre_curso || '').trim();
     const creditos = Number(body.creditos ?? 4);
@@ -145,7 +146,7 @@ function validarDatosAsignatura(body) {
         ['Continua 3', nota_continua3]
     ]) {
         if (nota !== null && (isNaN(nota) || nota < 0 || nota > 20)) {
-            return { error: `La calificación de ${etiqueta} debe estar entre 0 y 20 (vacío si está pendiente).` };
+            return { error: `La calificación de ${etiqueta} debe estar entre 0 y 20 (o dejarse vacía si está pendiente).` };
         }
     }
 
@@ -170,7 +171,7 @@ function validarDatosAsignatura(body) {
     };
 }
 
-// 0. obeter catálogo (GET /api/asignaturas/catalogo)
+// 0. OBTENER CATÁLOGO DE CURSOS DE INGENIERÍA DE SISTEMAS (GET /api/asignaturas/catalogo)
 exports.getCatalogoSistemas = async (req, res) => {
     try {
         const result = await db.query(
@@ -188,7 +189,7 @@ exports.getCatalogoSistemas = async (req, res) => {
     }
 };
 
-// 1. Listar asignaturas (GET /api/asignaturas)
+// 1. LISTAR TODAS LAS ASIGNATURAS DEL USUARIO (GET /api/asignaturas)
 exports.getAsignaturas = async (req, res, next) => {
     try {
         const result = await db.query(
@@ -210,14 +211,14 @@ exports.getAsignaturas = async (req, res, next) => {
     }
 };
 
-// 2. Obtener asignatura por ID (GET /api/asignaturas/:id)
+// 2. OBTENER UNA ASIGNATURA POR ID (GET /api/asignaturas/:id)
 exports.getAsignaturaById = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'El ID de la asignatura es inválido.'
+                message: 'El ID de la asignatura debe ser un entero positivo.'
             });
         }
 
@@ -244,7 +245,7 @@ exports.getAsignaturaById = async (req, res, next) => {
     }
 };
 
-// 3. Crear asignatura (POST /api/asignaturas)
+// 3. CREAR NUEVA ASIGNATURA (POST /api/asignaturas)
 exports.createAsignatura = async (req, res, next) => {
     try {
         const validacion = validarDatosAsignatura(req.body);
@@ -295,14 +296,14 @@ exports.createAsignatura = async (req, res, next) => {
     }
 };
 
-// 4. Actualizar asignatura y recalcular (PUT /api/asignaturas/:id)
+// 4. ACTUALIZAR ASIGNATURA Y RECALCULAR PROYECCIÓN (PUT /api/asignaturas/:id)
 exports.updateAsignatura = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'El ID de la asignatura es inválido.'
+                message: 'El ID de la asignatura debe ser un entero positivo.'
             });
         }
 
@@ -372,14 +373,14 @@ exports.updateAsignatura = async (req, res, next) => {
     }
 };
 
-// 5. Eliminar asignatura (DELETE /api/asignaturas/:id)
+// 5. ELIMINAR ASIGNATURA (DELETE /api/asignaturas/:id)
 exports.deleteAsignatura = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isSafeInteger(id) || id <= 0) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'El ID de la asignatura es inválido.'
+                message: 'El ID de la asignatura debe ser un entero positivo.'
             });
         }
 

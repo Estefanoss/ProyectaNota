@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const db = require('../db');
 
-// 1. Registro estudiante (POST /api/auth/register)
+// 1. REGISTRO DE ESTUDIANTE (POST /api/auth/register)
 exports.register = async (req, res, next) => {
     try {
         let { nombre, email, carrera, password } = req.body;
@@ -25,7 +25,7 @@ exports.register = async (req, res, next) => {
             });
         }
 
-        // Verificar si el correo ya existe
+        // Verificar si el correo ya existe usando consulta parametrizada 
         const existe = await db.query(
             'SELECT id FROM usuarios WHERE LOWER(email) = LOWER($1)',
             [email]
@@ -38,6 +38,7 @@ exports.register = async (req, res, next) => {
             });
         }
 
+        // Hashing con salado 
         const saltRounds = 10;
         const passwordHash = await bcrypt.hash(password, saltRounds);
 
@@ -59,7 +60,7 @@ exports.register = async (req, res, next) => {
     }
 };
 
-// 2. Inicio de sesión (POST /api/auth/login)
+// 2. INICIO DE SESIÓN (POST /api/auth/login)
 exports.login = async (req, res, next) => {
     try {
         let { email, password } = req.body;
@@ -123,7 +124,7 @@ exports.login = async (req, res, next) => {
     }
 };
 
-// 3. perfil y sesion actual (GET /api/perfil y GET /api/auth/me)
+// 3. PERFIL / SESIÓN ACTUAL (GET /api/perfil y GET /api/auth/me)
 // Ruta protegida por requireAuth
 exports.getProfile = async (req, res, next) => {
     try {
@@ -150,7 +151,7 @@ exports.getProfile = async (req, res, next) => {
     }
 };
 
-// 4. cerrar sesión (POST /api/auth/logout)
+// 4. CIERRE DE SESIÓN (POST /api/auth/logout)
 // Destruye la sesión en el servidor y limpia la cookie httpOnly
 exports.logout = (req, res, next) => {
     if (!req.session) {
