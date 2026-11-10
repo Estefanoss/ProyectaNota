@@ -1,8 +1,3 @@
-# ============================================================================
-# DOCKERFILE: Contenedor de la Aplicación Full Stack (Node.js + Express + Frontend)
-# Proyecto: ProyectaNota Universitaria
-# ============================================================================
-
 # 1. Imagen base oficial ligera de Node.js (versión LTS Alpine Linux)
 FROM node:20-alpine
 

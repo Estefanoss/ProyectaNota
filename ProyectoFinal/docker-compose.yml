@@ -1,10 +1,5 @@
-# ============================================================================
-# DOCKER COMPOSE: Orquestación Multicontenedor (App Web + PostgreSQL 16)
-# Levanta automáticamente la Base de Datos, ejecuta database.sql y conecta la Web
-# ============================================================================
 
 services:
-  # Servicio 1: Motor de Base de Datos Relacional PostgreSQL
   db:
     image: postgres:16-alpine
     container_name: proyectanota_postgres
@@ -16,9 +11,7 @@ services:
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
-      # Volumen persistente para que las notas y usuarios no se borren al apagar Docker
       - pgdata:/var/lib/postgresql/data
-      # Inicialización automática: monta database.sql para crear tablas y los 15 cursos al arrancar
       - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-gestion_academica}"]
@@ -26,7 +19,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Servicio 2: Servidor Backend (Node.js/Express) + Páginas Web Frontend (public/)
+  # Servidor Backend (Node.js/Express) + Páginas Web Frontend (public/)
   web:
     build:
       context: .
@@ -42,7 +35,6 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres123}
       DB_NAME: ${DB_NAME:-gestion_academica}
-      # IMPORTANTE: Dentro de la red de Docker, el host es el nombre del servicio ('db'), no 'localhost'
       DB_HOST: db
       DB_PORT: 5432
       DB_SSL: "false"
