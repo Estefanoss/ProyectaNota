@@ -17,8 +17,7 @@
 | **Informes** | |
 | lab07 |  https://github.com/Estefanoss/calculadora-de-parciales/tree/main/Lab07 |
 | lab08 |  https://github.com/Estefanoss/calculadora-de-parciales/tree/main/Lab08 |
-| lab09 |  |
-| Informe Final | |
+| Informe Final | https://github.com/Estefanoss/calculadora-de-parciales/tree/main/ProyectoFinal |
 
 ## Tecnología Utilizada
 
