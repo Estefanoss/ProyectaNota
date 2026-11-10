@@ -1,0 +1,9 @@
+node_modules
+.env
+.git
+.gitignore
+cookies.txt
+npm-debug.log
+Dockerfile
+docker-compose.yml
+.DS_Store
