@@ -1,7 +1,3 @@
-// ============================================================================
-// CLIENTE FRONTEND FULL STACK (Fetch API + Simulador de 6 Rubros: Exámenes + Continuas)
-// ============================================================================
-
 const courseForm = document.getElementById('courseForm');
 const coursesTableBody = document.getElementById('coursesTableBody');
 const globalAlert = document.getElementById('globalAlert');
@@ -23,7 +19,6 @@ function mostrarMensaje(texto, tipo = 'success') {
     }, 4500);
 }
 
-// Función genérica para peticiones HTTP con Fetch API y control de sesión 401
 async function peticionAPI(url, opciones = {}) {
     const response = await fetch(url, {
         credentials: 'same-origin',
@@ -48,7 +43,6 @@ async function peticionAPI(url, opciones = {}) {
     return payload;
 }
 
-// 1. Cargar perfil del estudiante autenticado
 async function cargarPerfilUsuario() {
     try {
         const res = await peticionAPI('/api/perfil');
@@ -60,7 +54,6 @@ async function cargarPerfilUsuario() {
     }
 }
 
-// 2. Cargar el catálogo de cursos de 1.° Año de Ingeniería de Sistemas (con Examen + Continua)
 async function cargarCatalogoSistemas() {
     if (!selectorCatalogoSistemas) return;
     try {
@@ -99,7 +92,6 @@ async function cargarCatalogoSistemas() {
     }
 }
 
-// Autocompletar los 6 pesos (Examen Teoría + Evaluación Continua) al seleccionar un curso
 if (selectorCatalogoSistemas) {
     selectorCatalogoSistemas.addEventListener('change', (e) => {
         const codigoSeleccionado = e.target.value;
@@ -123,7 +115,6 @@ if (selectorCatalogoSistemas) {
     });
 }
 
-// 3. Simulador Matemático en Tiempo Real en el Formulario (6 Rubros: 3 Exámenes + 3 Continuas)
 function actualizarSimuladorEnVivo() {
     const minAprobatoria = Number(document.getElementById('nota_minima_aprobatoria').value) || 10.5;
 
@@ -207,7 +198,6 @@ document.querySelectorAll('.calc-input').forEach((input) => {
     input.addEventListener('input', actualizarSimuladorEnVivo);
 });
 
-// 4. Cargar asignaturas desde PostgreSQL y actualizar KPIs y Tabla
 async function cargarAsignaturas() {
     try {
         const res = await peticionAPI('/api/asignaturas');
@@ -283,7 +273,6 @@ function renderizarTabla(cursos) {
     cursos.forEach((curso) => {
         const tr = document.createElement('tr');
 
-        // Columna 1: Curso y Créditos
         const tdCurso = document.createElement('td');
         tdCurso.className = 'ps-3';
         const divNombre = document.createElement('div');
@@ -294,7 +283,6 @@ function renderizarTabla(cursos) {
         divMeta.textContent = `${curso.creditos} créd. · Mín. aprobatoria: ${Number(curso.nota_minima_aprobatoria).toFixed(1)}`;
         tdCurso.append(divNombre, divMeta);
 
-        // Columna 2: Desglose de las 3 Fases (Examen + Continua)
         const tdNotas = document.createElement('td');
         tdNotas.className = 'small';
         const fmt = (nota, peso) => `${nota !== null && nota !== undefined ? Number(nota).toFixed(1) : 'Pend.'} (${Number(peso).toFixed(0)}%)`;
@@ -307,7 +295,6 @@ function renderizarTabla(cursos) {
         divF3.textContent = `F3: Ex ${fmt(curso.nota_final, curso.peso_final)} | EC ${fmt(curso.nota_continua3, curso.peso_continua3)}`;
         tdNotas.append(divF1, divF2, divF3);
 
-        // Columna 3: Acumulado
         const tdAcum = document.createElement('td');
         const strongAcum = document.createElement('strong');
         strongAcum.className = 'text-dark';
@@ -317,7 +304,6 @@ function renderizarTabla(cursos) {
         divEval.textContent = `Evaluado: ${curso.calculos.peso_evaluado}%`;
         tdAcum.append(strongAcum, divEval);
 
-        // Columna 4: Diagnóstico y Proyección
         const tdProy = document.createElement('td');
         const infoBadge = obtenerBadgeEstado(curso.calculos.estado_proyeccion);
         const spanBadge = document.createElement('span');
@@ -328,7 +314,6 @@ function renderizarTabla(cursos) {
         divMsg.textContent = curso.calculos.mensaje_proyeccion;
         tdProy.append(spanBadge, divMsg);
 
-        // Columna 5: Botones Editar y Eliminar
         const tdAcciones = document.createElement('td');
         tdAcciones.className = 'text-end pe-3';
         const divBtns = document.createElement('div');
@@ -354,7 +339,6 @@ function renderizarTabla(cursos) {
     });
 }
 
-// 5. Preparar edición de una asignatura en el formulario
 function cargarEnFormulario(curso) {
     document.getElementById('cursoId').value = curso.id;
     document.getElementById('nombre_curso').value = curso.nombre_curso;
@@ -405,7 +389,6 @@ function limpiarFormulario() {
 btnCancelEdit.addEventListener('click', limpiarFormulario);
 btnRefresh.addEventListener('click', cargarAsignaturas);
 
-// 6. Guardar (POST) o Actualizar (PUT) asignatura con los 6 pesos y 6 notas
 courseForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('cursoId').value;
@@ -453,7 +436,6 @@ courseForm.addEventListener('submit', async (e) => {
     }
 });
 
-// 7. Eliminar asignatura (DELETE)
 async function eliminarAsignatura(id, nombre) {
     if (!confirm(`¿Estás seguro de eliminar la asignatura "${nombre}"?`)) {
         return;
@@ -469,7 +451,6 @@ async function eliminarAsignatura(id, nombre) {
     }
 }
 
-// 8. Cerrar Sesión (POST /api/auth/logout)
 btnLogout.addEventListener('click', async () => {
     try {
         await peticionAPI('/api/auth/logout', { method: 'POST' });
@@ -479,7 +460,6 @@ btnLogout.addEventListener('click', async () => {
     }
 });
 
-// Inicializar vista
 cargarPerfilUsuario();
 cargarCatalogoSistemas();
 cargarAsignaturas();
