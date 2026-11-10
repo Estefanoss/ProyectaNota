@@ -1,11 +1,5 @@
 const db = require('../db');
-
-// ============================================================================
-// CATÁLOGO OFICIAL DE CURSOS DE PRIMER AÑO (INGENIERÍA DE SISTEMAS)
-// Incluye los 6 pesos porcentuales: Examen Teoría + Evaluación Continua en cada Fase
-// ============================================================================
 const CATALOGO_RESPALDO_SISTEMAS = [
-    // PRIMER AÑO - PRIMER SEMESTRE
     { id: 1, codigo: '2501101', ciclo: 'Primer Semestre', nombre_curso: 'Álgebra Lineal', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 17, peso_continua1: 13, peso_parcial2: 17, peso_continua2: 13, peso_final: 23, peso_continua3: 17 },
     { id: 2, codigo: '2501102', ciclo: 'Primer Semestre', nombre_curso: 'Estructuras Discretas I', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 18, peso_continua1: 12, peso_parcial2: 20, peso_continua2: 15, peso_final: 20, peso_continua3: 15 },
     { id: 3, codigo: '2501103', ciclo: 'Primer Semestre', nombre_curso: 'Introducción al Desarrollo de Software', creditos: 5, nota_minima_aprobatoria: 10.50, peso_parcial1: 15, peso_continua1: 15, peso_parcial2: 15, peso_continua2: 15, peso_final: 20, peso_continua3: 20 },
@@ -13,8 +7,6 @@ const CATALOGO_RESPALDO_SISTEMAS = [
     { id: 5, codigo: '2501105', ciclo: 'Primer Semestre', nombre_curso: 'Relaciones Humanas en Empresas de Desarrollo de Software y Base Tecnológica', creditos: 2, nota_minima_aprobatoria: 10.50, peso_parcial1: 15, peso_continua1: 18, peso_parcial2: 15, peso_continua2: 18, peso_final: 15, peso_continua3: 19 },
     { id: 6, codigo: '2501106', ciclo: 'Primer Semestre', nombre_curso: 'Metodología del Trabajo Académico', creditos: 2, nota_minima_aprobatoria: 10.50, peso_parcial1: 15, peso_continua1: 15, peso_parcial2: 18, peso_continua2: 17, peso_final: 18, peso_continua3: 17 },
     { id: 7, codigo: '2501107', ciclo: 'Primer Semestre', nombre_curso: 'Matemática Básica', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 20, peso_continua1: 13, peso_parcial2: 20, peso_continua2: 13, peso_final: 20, peso_continua3: 14 },
-
-    // PRIMER AÑO - SEGUNDO SEMESTRE
     { id: 8, codigo: '2501208', ciclo: 'Segundo Semestre', nombre_curso: 'Cálculo en una Variable', creditos: 5, nota_minima_aprobatoria: 10.50, peso_parcial1: 20, peso_continua1: 13, peso_parcial2: 20, peso_continua2: 13, peso_final: 20, peso_continua3: 14 },
     { id: 9, codigo: '2501209', ciclo: 'Segundo Semestre', nombre_curso: 'Estructuras Discretas II', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 18, peso_continua1: 12, peso_parcial2: 20, peso_continua2: 15, peso_final: 20, peso_continua3: 15 },
     { id: 10, codigo: '2501210', ciclo: 'Segundo Semestre', nombre_curso: 'Introducción al Desarrollo Web', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 15, peso_continua1: 15, peso_parcial2: 15, peso_continua2: 15, peso_final: 20, peso_continua3: 20 },
@@ -23,11 +15,6 @@ const CATALOGO_RESPALDO_SISTEMAS = [
     { id: 13, codigo: '2501213', ciclo: 'Segundo Semestre', nombre_curso: 'Realidad Nacional', creditos: 2, nota_minima_aprobatoria: 10.50, peso_parcial1: 18, peso_continua1: 15, peso_parcial2: 18, peso_continua2: 15, peso_final: 18, peso_continua3: 16 },
     { id: 14, codigo: '2501214', ciclo: 'Segundo Semestre', nombre_curso: 'Taller de Narrativa Digital', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 15, peso_continua1: 15, peso_parcial2: 18, peso_continua2: 17, peso_final: 18, peso_continua3: 17 }
 ];
-
-// ============================================================================
-// FUNCIÓN AUXILIAR: CÁLCULO DE PROMEDIO PONDERADO Y PROYECCIÓN (6 RUBROS)
-// Evalúa los 3 Exámenes Parciales + las 3 Evaluaciones Continuas (Suma = 100%)
-// ============================================================================
 function calcularMetricasAsignatura(curso) {
     const notaMinima = Number(curso.nota_minima_aprobatoria ?? 10.5);
 
@@ -100,8 +87,6 @@ function calcularMetricasAsignatura(curso) {
         }
     };
 }
-
-// Validación de entrada para crear/actualizar asignatura con los 6 pesos y 6 notas
 function validarDatosAsignatura(body) {
     const nombre_curso = String(body.nombre_curso || '').trim();
     const creditos = Number(body.creditos ?? 4);
@@ -176,10 +161,6 @@ function validarDatosAsignatura(body) {
         }
     };
 }
-
-// ============================================================================
-// 0. OBTENER CATÁLOGO DE CURSOS DE INGENIERÍA DE SISTEMAS (GET /api/asignaturas/catalogo)
-// ============================================================================
 exports.getCatalogoSistemas = async (req, res) => {
     try {
         const result = await db.query(
@@ -196,10 +177,6 @@ exports.getCatalogoSistemas = async (req, res) => {
         });
     }
 };
-
-// ============================================================================
-// 1. LISTAR TODAS LAS ASIGNATURAS DEL USUARIO (GET /api/asignaturas)
-// ============================================================================
 exports.getAsignaturas = async (req, res, next) => {
     try {
         const result = await db.query(
@@ -220,10 +197,6 @@ exports.getAsignaturas = async (req, res, next) => {
         next(error);
     }
 };
-
-// ============================================================================
-// 2. OBTENER UNA ASIGNATURA POR ID (GET /api/asignaturas/:id)
-// ============================================================================
 exports.getAsignaturaById = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -256,10 +229,6 @@ exports.getAsignaturaById = async (req, res, next) => {
         next(error);
     }
 };
-
-// ============================================================================
-// 3. CREAR NUEVA ASIGNATURA (POST /api/asignaturas)
-// ============================================================================
 exports.createAsignatura = async (req, res, next) => {
     try {
         const validacion = validarDatosAsignatura(req.body);
@@ -309,10 +278,6 @@ exports.createAsignatura = async (req, res, next) => {
         next(error);
     }
 };
-
-// ============================================================================
-// 4. ACTUALIZAR ASIGNATURA Y RECALCULAR PROYECCIÓN (PUT /api/asignaturas/:id)
-// ============================================================================
 exports.updateAsignatura = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -388,10 +353,6 @@ exports.updateAsignatura = async (req, res, next) => {
         next(error);
     }
 };
-
-// ============================================================================
-// 5. ELIMINAR ASIGNATURA (DELETE /api/asignaturas/:id)
-// ============================================================================
 exports.deleteAsignatura = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
