@@ -11,9 +11,9 @@ const { requireAuth } = require('./middleware/authMiddleware');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const SESSION_SECRET = process.env.SESSION_SECRET || 'clave_secreta_temporal';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'clave_secreta_desarrollo_temporal_2026';
 
-// Despliegues en render
+// Necesario para despliegues en Render / Railway detrás de proxy HTTPS (Lab 09)
 if (process.env.NODE_ENV === 'production') {
     app.set('trust proxy', 1);
 }
@@ -22,7 +22,7 @@ if (process.env.NODE_ENV === 'production') {
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Configuración de Sesiones Seguras 
+// Configuración de Sesiones Seguras (Lab 07, 08 y 09)
 app.use(
     session({
         name: 'proyectanota.sid',
@@ -30,15 +30,15 @@ app.use(
         resave: false,
         saveUninitialized: false,
         cookie: {
-            httpOnly: true, 
-            sameSite: 'lax', 
-            secure: process.env.COOKIE_SECURE === 'true' || (process.env.NODE_ENV === 'production' && process.env.DB_SSL !== 'false'), 
-            maxAge: 60 * 60 * 1000 
+            httpOnly: true, // Previene robo de cookie por XSS
+            sameSite: 'lax', // Mitiga ataques CSRF
+            secure: process.env.COOKIE_SECURE === 'true' || (process.env.NODE_ENV === 'production' && process.env.DB_SSL !== 'false'), // HTTPS en nube, permite HTTP en Docker local
+            maxAge: 60 * 60 * 1000 // 1 hora de duración
         }
     })
 );
 
-// Archivos estáticos del FrontEnd
+// Archivos estáticos del FrontEnd (CSS y JS)
 app.use('/css', express.static(path.join(__dirname, 'public', 'css')));
 app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
 
@@ -51,17 +51,17 @@ app.get('/register.html', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
-// Dashboard  protegido en el servidor además de en el cliente
+// El Dashboard está protegido en el servidor además de en el cliente
 app.get('/dashboard.html', requireAuth, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
 // Endpoints de API REST
 app.use('/api/auth', authRoutes);
-app.get('/api/perfil', requireAuth, authController.getProfile); 
+app.get('/api/perfil', requireAuth, authController.getProfile); // Compatibilidad directa con Guía Lab 07
 app.use('/api/asignaturas', asignaturasRoutes);
 
-// Manejador de errores
+// Manejador centralizado de errores
 app.use((err, req, res, next) => {
     console.error('[Error del Servidor]:', err);
     if (res.headersSent) {

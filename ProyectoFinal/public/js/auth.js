@@ -7,6 +7,7 @@ function mostrarAlerta(texto, tipo = 'danger') {
     alertMessage.className = `alert alert-${tipo}`;
 }
 
+// Verificar si ya tiene sesión activa
 async function verificarSesionActiva() {
     try {
         const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
@@ -14,6 +15,7 @@ async function verificarSesionActiva() {
             window.location.replace('/dashboard.html');
         }
     } catch (err) {
+        // Sin sesión previa
     }
 }
 

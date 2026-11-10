@@ -9,6 +9,7 @@
     <script src="/js/dashboard.js" defer></script>
 </head>
 <body>
+    <!-- Barra de navegación superior -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-brand-custom py-3 shadow-sm">
         <div class="container">
             <span class="navbar-brand fw-bold mb-0 h4">ProyectaNota · Panel Académico</span>
@@ -25,6 +26,7 @@
     </nav>
 
     <main class="container my-4">
+        <!-- Tarjetas de Resumen General (KPIs Ponderados del Semestre) -->
         <div class="row g-3 mb-4">
             <div class="col-md-3 col-sm-6">
                 <div class="kpi-card p-3 h-100">
@@ -59,6 +61,7 @@
         <div id="globalAlert" class="alert d-none" role="alert"></div>
 
         <div class="row g-4">
+            <!-- Columna Izquierda: Formulario CRUD + Simulador de 6 Rubros (Exámenes + Continuas) -->
             <div class="col-lg-5">
                 <div class="card border-0 shadow-sm rounded-3">
                     <div class="card-header bg-white py-3 border-bottom">
@@ -66,23 +69,24 @@
                     </div>
                     <div class="card-body p-4">
                         <form id="courseForm" novalidate>
-                                                        <input type="hidden" id="cursoId">
+                            <input type="hidden" id="cursoId">
 
+                            <!-- Selector de Malla Curricular de Ingeniería de Sistemas (Primer Año) -->
                             <div class="mb-3 p-3 rounded-3" style="background-color: #f0f9ff; border: 1px solid #bae6fd;">
                                 <label for="selectorCatalogoSistemas" class="form-label fw-bold small text-primary mb-1">
-                                    Autocompletar Curso de Ingeniería de Sistemas (Pesos Oficiales)
+                                    Autocompletar Asignatura de 1.° Año (Ingeniería de Sistemas)
                                 </label>
                                 <select id="selectorCatalogoSistemas" class="form-select form-select-sm mb-1">
-                                    <option value="">-- Selecciona un curso de la malla o escribe uno personalizado --</option>
+                                    <option value="">-- Selecciona un curso del Plan de Estudios o personaliza --</option>
                                 </select>
                                 <div class="form-text small text-secondary mb-0" style="font-size: 0.75rem;">
-                                    Al elegir un curso de la carrera, se llenan automáticamente su nombre, créditos y los pesos porcentuales de sus 3 fases.
+                                    Carga automáticamente los 6 pesos del sílabo (Examen Teoría + Evaluación Continua en cada Fase).
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label for="nombre_curso" class="form-label fw-semibold small">Nombre de la Asignatura</label>
-                                <input type="text" id="nombre_curso" class="form-control" placeholder="Ej. Introducción al Desarrollo Web" required>
+                                <input type="text" id="nombre_curso" class="form-control" placeholder="Ej. Matemática Básica" required>
                             </div>
 
                             <div class="row g-2 mb-3">
@@ -92,70 +96,122 @@
                                 </div>
                                 <div class="col-6">
                                     <label for="nota_minima_aprobatoria" class="form-label fw-semibold small">Nota Mín. Aprobatoria</label>
-                                    <input type="number" id="nota_minima_aprobatoria" class="form-control calc-input" value="11.5" step="0.1" min="1" max="20" required>
+                                    <input type="number" id="nota_minima_aprobatoria" class="form-control calc-input" value="10.5" step="0.1" min="1" max="20" required>
                                 </div>
                             </div>
 
                             <hr class="my-3">
                             <p class="small text-secondary mb-2 fw-semibold">
-                                Configura los pesos (deben sumar 100%) e ingresa las notas que ya tengas. Deja en blanco las evaluaciones futuras para proyectar cuánto necesitas:
+                                Pesos y Notas por Fase (Examen Teoría + Eval. Continua = 100%). Deja vacía la nota si aún no rindes esa evaluación:
                             </p>
 
-                            <div class="row g-2 align-items-center mb-2">
-                                <div class="col-5">
-                                    <span class="small fw-semibold">1.° Examen Parcial</span>
+                            <!-- PRIMERA EVALUACIÓN PARCIAL (FASE 1) -->
+                            <div class="p-2 mb-2 rounded-2 bg-light border">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-bold text-dark">1.ª Evaluación Parcial (Fase 1)</span>
+                                    <span id="subtotalFase1" class="badge bg-secondary" style="font-size: 0.7rem;">Total Fase 1: 30%</span>
                                 </div>
-                                <div class="col-3">
-                                    <div class="input-group input-group-sm">
-                                        <input type="number" id="peso_parcial1" class="form-control calc-input" value="30" min="0" max="100" required>
-                                        <span class="input-group-text">%</span>
+                                <div class="row g-2 align-items-center mb-1">
+                                    <div class="col-5"><span class="small text-secondary">Examen Teoría 1</span></div>
+                                    <div class="col-3">
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="peso_parcial1" class="form-control calc-input" value="17" min="0" max="100" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="number" id="nota_parcial1" class="form-control form-control-sm calc-input" placeholder="Nota Ex. 1" step="0.1" min="0" max="20">
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <input type="number" id="nota_parcial1" class="form-control form-control-sm calc-input" placeholder="Pendiente" step="0.1" min="0" max="20">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-5"><span class="small text-secondary">Eval. Continua 1</span></div>
+                                    <div class="col-3">
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="peso_continua1" class="form-control calc-input" value="13" min="0" max="100" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="number" id="nota_continua1" class="form-control form-control-sm calc-input" placeholder="Nota EC 1" step="0.1" min="0" max="20">
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row g-2 align-items-center mb-2">
-                                <div class="col-5">
-                                    <span class="small fw-semibold">2.° Examen Parcial</span>
+                            <!-- SEGUNDA EVALUACIÓN PARCIAL (FASE 2) -->
+                            <div class="p-2 mb-2 rounded-2 bg-light border">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-bold text-dark">2.ª Evaluación Parcial (Fase 2)</span>
+                                    <span id="subtotalFase2" class="badge bg-secondary" style="font-size: 0.7rem;">Total Fase 2: 30%</span>
                                 </div>
-                                <div class="col-3">
-                                    <div class="input-group input-group-sm">
-                                        <input type="number" id="peso_parcial2" class="form-control calc-input" value="30" min="0" max="100" required>
-                                        <span class="input-group-text">%</span>
+                                <div class="row g-2 align-items-center mb-1">
+                                    <div class="col-5"><span class="small text-secondary">Examen Teoría 2</span></div>
+                                    <div class="col-3">
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="peso_parcial2" class="form-control calc-input" value="17" min="0" max="100" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="number" id="nota_parcial2" class="form-control form-control-sm calc-input" placeholder="Nota Ex. 2" step="0.1" min="0" max="20">
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <input type="number" id="nota_parcial2" class="form-control form-control-sm calc-input" placeholder="Pendiente" step="0.1" min="0" max="20">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-5"><span class="small text-secondary">Eval. Continua 2</span></div>
+                                    <div class="col-3">
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="peso_continua2" class="form-control calc-input" value="13" min="0" max="100" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="number" id="nota_continua2" class="form-control form-control-sm calc-input" placeholder="Nota EC 2" step="0.1" min="0" max="20">
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="row g-2 align-items-center mb-3">
-                                <div class="col-5">
-                                    <span class="small fw-semibold">3.° Fase / Ex. Final</span>
+                            <!-- TERCERA EVALUACIÓN PARCIAL / FINAL (FASE 3) -->
+                            <div class="p-2 mb-3 rounded-2 bg-light border">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-bold text-dark">3.ª Evaluación Parcial (Fase 3)</span>
+                                    <span id="subtotalFase3" class="badge bg-secondary" style="font-size: 0.7rem;">Total Fase 3: 40%</span>
                                 </div>
-                                <div class="col-3">
-                                    <div class="input-group input-group-sm">
-                                        <input type="number" id="peso_final" class="form-control calc-input" value="40" min="0" max="100" required>
-                                        <span class="input-group-text">%</span>
+                                <div class="row g-2 align-items-center mb-1">
+                                    <div class="col-5"><span class="small text-secondary">Examen Teoría 3</span></div>
+                                    <div class="col-3">
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="peso_final" class="form-control calc-input" value="23" min="0" max="100" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="number" id="nota_final" class="form-control form-control-sm calc-input" placeholder="Nota Ex. 3" step="0.1" min="0" max="20">
                                     </div>
                                 </div>
-                                <div class="col-4">
-                                    <input type="number" id="nota_final" class="form-control form-control-sm calc-input" placeholder="Pendiente" step="0.1" min="0" max="20">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-5"><span class="small text-secondary">Eval. Continua 3</span></div>
+                                    <div class="col-3">
+                                        <div class="input-group input-group-sm">
+                                            <input type="number" id="peso_continua3" class="form-control calc-input" value="17" min="0" max="100" required>
+                                            <span class="input-group-text">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <input type="number" id="nota_continua3" class="form-control form-control-sm calc-input" placeholder="Nota EC 3" step="0.1" min="0" max="20">
+                                    </div>
                                 </div>
                             </div>
 
+                            <!-- Caja de Previsualización Interactiva en Vivo -->
                             <div class="simulador-box mb-3">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="small fw-bold text-primary">Simulador Instantáneo:</span>
-                                    <span id="liveSumaPesos" class="badge bg-primary">Pesos: 100%</span>
+                                    <span class="small fw-bold text-primary">Simulador Instantáneo (6 Rubros):</span>
+                                    <span id="liveSumaPesos" class="badge bg-primary">Suma Total: 100%</span>
                                 </div>
                                 <div class="small text-dark mb-1">
-                                    Puntos acumulados: <strong id="livePuntosAcumulados">0.00</strong> / <span id="liveMetaNota">11.50</span>
+                                    Puntos acumulados: <strong id="livePuntosAcumulados">0.00</strong> / <span id="liveMetaNota">10.50</span>
                                 </div>
                                 <div id="liveProyeccionTexto" class="small fw-semibold text-secondary">
-                                    Ingresa tus notas parciales para ver cuánto necesitas en el examen final.
+                                    Ingresa tus notas de Examen Teoría y Evaluación Continua para proyectar tu nota necesaria.
                                 </div>
                             </div>
 
@@ -172,6 +228,7 @@
                 </div>
             </div>
 
+            <!-- Columna Derecha: Tabla Dinámica de Asignaturas y Proyecciones -->
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-3 h-100">
                     <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
@@ -184,7 +241,7 @@
                                 <thead class="table-light">
                                     <tr>
                                         <th class="ps-3">Asignatura</th>
-                                        <th>Parciales (P1 / P2 / PF)</th>
+                                        <th>Desglose por Fase (Examen | Continua)</th>
                                         <th>Acumulado</th>
                                         <th>Diagnóstico / Nota Requerida</th>
                                         <th class="text-end pe-3">Acciones</th>

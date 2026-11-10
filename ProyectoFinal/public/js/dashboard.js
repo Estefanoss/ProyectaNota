@@ -1,3 +1,6 @@
+// ============================================================================
+// CLIENTE FRONTEND FULL STACK (Fetch API + Simulador de 6 Rubros: Exámenes + Continuas)
+// ============================================================================
 
 const courseForm = document.getElementById('courseForm');
 const coursesTableBody = document.getElementById('coursesTableBody');
@@ -7,66 +10,10 @@ const btnSaveCourse = document.getElementById('btnSaveCourse');
 const btnCancelEdit = document.getElementById('btnCancelEdit');
 const btnRefresh = document.getElementById('btnRefresh');
 const btnLogout = document.getElementById('btnLogout');
+const selectorCatalogoSistemas = document.getElementById('selectorCatalogoSistemas');
 
 let listaAsignaturasCache = [];
-
-const selectorCatalogoSistemas = document.getElementById('selectorCatalogoSistemas');
 let catalogoCursosSistemas = [];
-
-async function cargarCatalogoSistemas() {
-    if (!selectorCatalogoSistemas) return;
-    try {
-        const res = await peticionAPI('/api/asignaturas/catalogo');
-        catalogoCursosSistemas = res.data || [];
-
-        const ciclosMap = {};
-        catalogoCursosSistemas.forEach((curso) => {
-            if (!ciclosMap[curso.ciclo]) {
-                ciclosMap[curso.ciclo] = [];
-            }
-            ciclosMap[curso.ciclo].push(curso);
-        });
-
-        selectorCatalogoSistemas.innerHTML = '<option value="">-- Selecciona un curso de la malla o escribe uno personalizado --</option>';
-
-        Object.keys(ciclosMap).forEach((nombreCiclo) => {
-            const optgroup = document.createElement('optgroup');
-            optgroup.label = `Ingeniería de Sistemas · ${nombreCiclo}`;
-
-            ciclosMap[nombreCiclo].forEach((c) => {
-                const option = document.createElement('option');
-                option.value = c.codigo;
-                option.textContent = `${c.codigo} - ${c.nombre_curso} (${c.creditos} créd. | Pesos: ${Number(c.peso_parcial1)}% / ${Number(c.peso_parcial2)}% / ${Number(c.peso_final)}%)`;
-                optgroup.appendChild(option);
-            });
-
-            selectorCatalogoSistemas.appendChild(optgroup);
-        });
-    } catch (error) {
-        console.error('Error cargando catálogo de Ingeniería de Sistemas:', error);
-    }
-}
-
-if (selectorCatalogoSistemas) {
-    selectorCatalogoSistemas.addEventListener('change', (e) => {
-        const codigoSeleccionado = e.target.value;
-        if (!codigoSeleccionado) return;
-
-        const cursoPlantilla = catalogoCursosSistemas.find((c) => c.codigo === codigoSeleccionado);
-        if (!cursoPlantilla) return;
-
-        document.getElementById('nombre_curso').value = cursoPlantilla.nombre_curso;
-        document.getElementById('creditos').value = cursoPlantilla.creditos;
-        document.getElementById('nota_minima_aprobatoria').value = Number(cursoPlantilla.nota_minima_aprobatoria);
-        document.getElementById('peso_parcial1').value = Number(cursoPlantilla.peso_parcial1);
-        document.getElementById('peso_parcial2').value = Number(cursoPlantilla.peso_parcial2);
-        document.getElementById('peso_final').value = Number(cursoPlantilla.peso_final);
-
-
-        actualizarSimuladorEnVivo();
-    });
-}
-
 
 function mostrarMensaje(texto, tipo = 'success') {
     globalAlert.textContent = texto;
@@ -76,7 +23,7 @@ function mostrarMensaje(texto, tipo = 'success') {
     }, 4500);
 }
 
-
+// Función genérica para peticiones HTTP con Fetch API y control de sesión 401
 async function peticionAPI(url, opciones = {}) {
     const response = await fetch(url, {
         credentials: 'same-origin',
@@ -101,6 +48,7 @@ async function peticionAPI(url, opciones = {}) {
     return payload;
 }
 
+// 1. Cargar perfil del estudiante autenticado
 async function cargarPerfilUsuario() {
     try {
         const res = await peticionAPI('/api/perfil');
@@ -112,33 +60,114 @@ async function cargarPerfilUsuario() {
     }
 }
 
+// 2. Cargar el catálogo de cursos de 1.° Año de Ingeniería de Sistemas (con Examen + Continua)
+async function cargarCatalogoSistemas() {
+    if (!selectorCatalogoSistemas) return;
+    try {
+        const res = await peticionAPI('/api/asignaturas/catalogo');
+        catalogoCursosSistemas = res.data || [];
 
+        const ciclosMap = {};
+        catalogoCursosSistemas.forEach((curso) => {
+            if (!ciclosMap[curso.ciclo]) {
+                ciclosMap[curso.ciclo] = [];
+            }
+            ciclosMap[curso.ciclo].push(curso);
+        });
+
+        selectorCatalogoSistemas.innerHTML = '<option value="">-- Selecciona un curso del Plan de Estudios o personaliza --</option>';
+
+        Object.keys(ciclosMap).forEach((nombreCiclo) => {
+            const optgroup = document.createElement('optgroup');
+            optgroup.label = `Primer Año · ${nombreCiclo}`;
+
+            ciclosMap[nombreCiclo].forEach((c) => {
+                const f1 = Number(c.peso_parcial1) + Number(c.peso_continua1);
+                const f2 = Number(c.peso_parcial2) + Number(c.peso_continua2);
+                const f3 = Number(c.peso_final) + Number(c.peso_continua3);
+
+                const option = document.createElement('option');
+                option.value = c.codigo;
+                option.textContent = `${c.codigo} - ${c.nombre_curso} (${c.creditos} créd. | F1:${f1}% [Ex:${Number(c.peso_parcial1)}%+EC:${Number(c.peso_continua1)}%] · F2:${f2}% · F3:${f3}%)`;
+                optgroup.appendChild(option);
+            });
+
+            selectorCatalogoSistemas.appendChild(optgroup);
+        });
+    } catch (error) {
+        console.error('Error cargando catálogo de Ingeniería de Sistemas:', error);
+    }
+}
+
+// Autocompletar los 6 pesos (Examen Teoría + Evaluación Continua) al seleccionar un curso
+if (selectorCatalogoSistemas) {
+    selectorCatalogoSistemas.addEventListener('change', (e) => {
+        const codigoSeleccionado = e.target.value;
+        if (!codigoSeleccionado) return;
+
+        const cursoPlantilla = catalogoCursosSistemas.find((c) => c.codigo === codigoSeleccionado);
+        if (!cursoPlantilla) return;
+
+        document.getElementById('nombre_curso').value = cursoPlantilla.nombre_curso;
+        document.getElementById('creditos').value = cursoPlantilla.creditos;
+        document.getElementById('nota_minima_aprobatoria').value = Number(cursoPlantilla.nota_minima_aprobatoria);
+
+        document.getElementById('peso_parcial1').value = Number(cursoPlantilla.peso_parcial1);
+        document.getElementById('peso_continua1').value = Number(cursoPlantilla.peso_continua1);
+        document.getElementById('peso_parcial2').value = Number(cursoPlantilla.peso_parcial2);
+        document.getElementById('peso_continua2').value = Number(cursoPlantilla.peso_continua2);
+        document.getElementById('peso_final').value = Number(cursoPlantilla.peso_final);
+        document.getElementById('peso_continua3').value = Number(cursoPlantilla.peso_continua3);
+
+        actualizarSimuladorEnVivo();
+    });
+}
+
+// 3. Simulador Matemático en Tiempo Real en el Formulario (6 Rubros: 3 Exámenes + 3 Continuas)
 function actualizarSimuladorEnVivo() {
-    const minAprobatoria = Number(document.getElementById('nota_minima_aprobatoria').value) || 11.5;
-    const p1Peso = Number(document.getElementById('peso_parcial1').value) || 0;
-    const p2Peso = Number(document.getElementById('peso_parcial2').value) || 0;
-    const pfPeso = Number(document.getElementById('peso_final').value) || 0;
+    const minAprobatoria = Number(document.getElementById('nota_minima_aprobatoria').value) || 10.5;
+
+    const pEx1 = Number(document.getElementById('peso_parcial1').value) || 0;
+    const pEc1 = Number(document.getElementById('peso_continua1').value) || 0;
+    const pEx2 = Number(document.getElementById('peso_parcial2').value) || 0;
+    const pEc2 = Number(document.getElementById('peso_continua2').value) || 0;
+    const pEx3 = Number(document.getElementById('peso_final').value) || 0;
+    const pEc3 = Number(document.getElementById('peso_continua3').value) || 0;
+
+    // Actualizar subtotales visuales por Fase
+    document.getElementById('subtotalFase1').textContent = `Total Fase 1: ${Number((pEx1 + pEc1).toFixed(1))}%`;
+    document.getElementById('subtotalFase2').textContent = `Total Fase 2: ${Number((pEx2 + pEc2).toFixed(1))}%`;
+    document.getElementById('subtotalFase3').textContent = `Total Fase 3: ${Number((pEx3 + pEc3).toFixed(1))}%`;
 
     const valNota = (id) => {
         const raw = document.getElementById(id).value.trim();
         return raw === '' ? null : Number(raw);
     };
 
-    const n1 = valNota('nota_parcial1');
-    const n2 = valNota('nota_parcial2');
-    const nf = valNota('nota_final');
+    const rubros = [
+        { peso: pEx1, nota: valNota('nota_parcial1') },
+        { peso: pEc1, nota: valNota('nota_continua1') },
+        { peso: pEx2, nota: valNota('nota_parcial2') },
+        { peso: pEc2, nota: valNota('nota_continua2') },
+        { peso: pEx3, nota: valNota('nota_final') },
+        { peso: pEc3, nota: valNota('nota_continua3') }
+    ];
 
-    const sumaPesos = Number((p1Peso + p2Peso + pfPeso).toFixed(2));
+    const sumaPesos = Number((pEx1 + pEc1 + pEx2 + pEc2 + pEx3 + pEc3).toFixed(2));
     const badgePesos = document.getElementById('liveSumaPesos');
-    badgePesos.textContent = `Pesos: ${sumaPesos}%`;
+    badgePesos.textContent = `Suma Total: ${sumaPesos}%`;
     badgePesos.className = sumaPesos === 100 ? 'badge bg-primary' : 'badge bg-danger';
 
     let acumulados = 0;
     let pesoRestante = 0;
 
-    if (n1 !== null) acumulados += n1 * (p1Peso / 100); else pesoRestante += p1Peso;
-    if (n2 !== null) acumulados += n2 * (p2Peso / 100); else pesoRestante += p2Peso;
-    if (nf !== null) acumulados += nf * (pfPeso / 100); else pesoRestante += pfPeso;
+    rubros.forEach((r) => {
+        if (r.nota !== null) {
+            acumulados += r.nota * (r.peso / 100);
+        } else {
+            pesoRestante += r.peso;
+        }
+    });
 
     document.getElementById('livePuntosAcumulados').textContent = acumulados.toFixed(2);
     document.getElementById('liveMetaNota').textContent = minAprobatoria.toFixed(2);
@@ -146,7 +175,7 @@ function actualizarSimuladorEnVivo() {
     const textoEl = document.getElementById('liveProyeccionTexto');
 
     if (sumaPesos !== 100) {
-        textoEl.textContent = 'Ajusta los porcentajes para que los 3 pesos sumen exactamente 100%.';
+        textoEl.textContent = 'Ajusta los porcentajes para que los 6 rubros (Exámenes + Continuas) sumen exactamente 100%.';
         textoEl.className = 'small fw-semibold text-danger';
         return;
     }
@@ -168,7 +197,7 @@ function actualizarSimuladorEnVivo() {
             textoEl.textContent = `Riesgo crítico: necesitarías ${requerida.toFixed(2)}/20 en el ${pesoRestante}% restante.`;
             textoEl.className = 'small fw-semibold text-danger';
         } else {
-            textoEl.textContent = `Proyección: Necesitas obtener al menos ${requerida.toFixed(2)} / 20 en el ${pesoRestante}% restante.`;
+            textoEl.textContent = `Proyección: Necesitas promediar al menos ${requerida.toFixed(2)} / 20 en el ${pesoRestante}% restante.`;
             textoEl.className = 'small fw-semibold text-primary';
         }
     }
@@ -178,6 +207,7 @@ document.querySelectorAll('.calc-input').forEach((input) => {
     input.addEventListener('input', actualizarSimuladorEnVivo);
 });
 
+// 4. Cargar asignaturas desde PostgreSQL y actualizar KPIs y Tabla
 async function cargarAsignaturas() {
     try {
         const res = await peticionAPI('/api/asignaturas');
@@ -244,7 +274,7 @@ function renderizarTabla(cursos) {
         const td = document.createElement('td');
         td.colSpan = 5;
         td.className = 'text-center py-4 text-secondary';
-        td.textContent = 'Aún no has registrado asignaturas. Usa el formulario izquierdo para simular tu primer curso.';
+        td.textContent = 'Aún no has registrado asignaturas. Elige un curso de 1.° Año en el formulario izquierdo para simular tus notas.';
         tr.appendChild(td);
         coursesTableBody.appendChild(tr);
         return;
@@ -253,6 +283,7 @@ function renderizarTabla(cursos) {
     cursos.forEach((curso) => {
         const tr = document.createElement('tr');
 
+        // Columna 1: Curso y Créditos
         const tdCurso = document.createElement('td');
         tdCurso.className = 'ps-3';
         const divNombre = document.createElement('div');
@@ -263,11 +294,20 @@ function renderizarTabla(cursos) {
         divMeta.textContent = `${curso.creditos} créd. · Mín. aprobatoria: ${Number(curso.nota_minima_aprobatoria).toFixed(1)}`;
         tdCurso.append(divNombre, divMeta);
 
+        // Columna 2: Desglose de las 3 Fases (Examen + Continua)
         const tdNotas = document.createElement('td');
         tdNotas.className = 'small';
-        const fmt = (nota, peso) => `${nota !== null ? Number(nota).toFixed(1) : 'Pend.'} (${Number(peso).toFixed(0)}%)`;
-        tdNotas.textContent = `${fmt(curso.nota_parcial1, curso.peso_parcial1)} | ${fmt(curso.nota_parcial2, curso.peso_parcial2)} | ${fmt(curso.nota_final, curso.peso_final)}`;
+        const fmt = (nota, peso) => `${nota !== null && nota !== undefined ? Number(nota).toFixed(1) : 'Pend.'} (${Number(peso).toFixed(0)}%)`;
 
+        const divF1 = document.createElement('div');
+        divF1.textContent = `F1: Ex ${fmt(curso.nota_parcial1, curso.peso_parcial1)} | EC ${fmt(curso.nota_continua1, curso.peso_continua1)}`;
+        const divF2 = document.createElement('div');
+        divF2.textContent = `F2: Ex ${fmt(curso.nota_parcial2, curso.peso_parcial2)} | EC ${fmt(curso.nota_continua2, curso.peso_continua2)}`;
+        const divF3 = document.createElement('div');
+        divF3.textContent = `F3: Ex ${fmt(curso.nota_final, curso.peso_final)} | EC ${fmt(curso.nota_continua3, curso.peso_continua3)}`;
+        tdNotas.append(divF1, divF2, divF3);
+
+        // Columna 3: Acumulado
         const tdAcum = document.createElement('td');
         const strongAcum = document.createElement('strong');
         strongAcum.className = 'text-dark';
@@ -277,6 +317,7 @@ function renderizarTabla(cursos) {
         divEval.textContent = `Evaluado: ${curso.calculos.peso_evaluado}%`;
         tdAcum.append(strongAcum, divEval);
 
+        // Columna 4: Diagnóstico y Proyección
         const tdProy = document.createElement('td');
         const infoBadge = obtenerBadgeEstado(curso.calculos.estado_proyeccion);
         const spanBadge = document.createElement('span');
@@ -287,6 +328,7 @@ function renderizarTabla(cursos) {
         divMsg.textContent = curso.calculos.mensaje_proyeccion;
         tdProy.append(spanBadge, divMsg);
 
+        // Columna 5: Botones Editar y Eliminar
         const tdAcciones = document.createElement('td');
         tdAcciones.className = 'text-end pe-3';
         const divBtns = document.createElement('div');
@@ -312,17 +354,27 @@ function renderizarTabla(cursos) {
     });
 }
 
+// 5. Preparar edición de una asignatura en el formulario
 function cargarEnFormulario(curso) {
     document.getElementById('cursoId').value = curso.id;
     document.getElementById('nombre_curso').value = curso.nombre_curso;
     document.getElementById('creditos').value = curso.creditos;
     document.getElementById('nota_minima_aprobatoria').value = curso.nota_minima_aprobatoria;
+
     document.getElementById('peso_parcial1').value = curso.peso_parcial1;
     document.getElementById('nota_parcial1').value = curso.nota_parcial1 ?? '';
+    document.getElementById('peso_continua1').value = curso.peso_continua1;
+    document.getElementById('nota_continua1').value = curso.nota_continua1 ?? '';
+
     document.getElementById('peso_parcial2').value = curso.peso_parcial2;
     document.getElementById('nota_parcial2').value = curso.nota_parcial2 ?? '';
+    document.getElementById('peso_continua2').value = curso.peso_continua2;
+    document.getElementById('nota_continua2').value = curso.nota_continua2 ?? '';
+
     document.getElementById('peso_final').value = curso.peso_final;
     document.getElementById('nota_final').value = curso.nota_final ?? '';
+    document.getElementById('peso_continua3').value = curso.peso_continua3;
+    document.getElementById('nota_continua3').value = curso.nota_continua3 ?? '';
 
     formTitle.textContent = `Editando: ${curso.nombre_curso}`;
     btnSaveCourse.textContent = 'Actualizar Asignatura';
@@ -336,10 +388,13 @@ function limpiarFormulario() {
     document.getElementById('cursoId').value = '';
     if (selectorCatalogoSistemas) selectorCatalogoSistemas.value = '';
     document.getElementById('creditos').value = 4;
-    document.getElementById('nota_minima_aprobatoria').value = 11.5;
-    document.getElementById('peso_parcial1').value = 30;
-    document.getElementById('peso_parcial2').value = 30;
-    document.getElementById('peso_final').value = 40;
+    document.getElementById('nota_minima_aprobatoria').value = 10.5;
+    document.getElementById('peso_parcial1').value = 17;
+    document.getElementById('peso_continua1').value = 13;
+    document.getElementById('peso_parcial2').value = 17;
+    document.getElementById('peso_continua2').value = 13;
+    document.getElementById('peso_final').value = 23;
+    document.getElementById('peso_continua3').value = 17;
 
     formTitle.textContent = 'Registrar Asignatura y Simular Notas';
     btnSaveCourse.textContent = 'Guardar Asignatura';
@@ -350,6 +405,7 @@ function limpiarFormulario() {
 btnCancelEdit.addEventListener('click', limpiarFormulario);
 btnRefresh.addEventListener('click', cargarAsignaturas);
 
+// 6. Guardar (POST) o Actualizar (PUT) asignatura con los 6 pesos y 6 notas
 courseForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('cursoId').value;
@@ -364,10 +420,16 @@ courseForm.addEventListener('submit', async (e) => {
         nota_minima_aprobatoria: Number(document.getElementById('nota_minima_aprobatoria').value),
         peso_parcial1: Number(document.getElementById('peso_parcial1').value),
         nota_parcial1: valOrNull('nota_parcial1'),
+        peso_continua1: Number(document.getElementById('peso_continua1').value),
+        nota_continua1: valOrNull('nota_continua1'),
         peso_parcial2: Number(document.getElementById('peso_parcial2').value),
         nota_parcial2: valOrNull('nota_parcial2'),
+        peso_continua2: Number(document.getElementById('peso_continua2').value),
+        nota_continua2: valOrNull('nota_continua2'),
         peso_final: Number(document.getElementById('peso_final').value),
-        nota_final: valOrNull('nota_final')
+        nota_final: valOrNull('nota_final'),
+        peso_continua3: Number(document.getElementById('peso_continua3').value),
+        nota_continua3: valOrNull('nota_continua3')
     };
 
     btnSaveCourse.disabled = true;
@@ -391,6 +453,7 @@ courseForm.addEventListener('submit', async (e) => {
     }
 });
 
+// 7. Eliminar asignatura (DELETE)
 async function eliminarAsignatura(id, nombre) {
     if (!confirm(`¿Estás seguro de eliminar la asignatura "${nombre}"?`)) {
         return;
@@ -406,6 +469,7 @@ async function eliminarAsignatura(id, nombre) {
     }
 }
 
+// 8. Cerrar Sesión (POST /api/auth/logout)
 btnLogout.addEventListener('click', async () => {
     try {
         await peticionAPI('/api/auth/logout', { method: 'POST' });
@@ -415,6 +479,7 @@ btnLogout.addEventListener('click', async () => {
     }
 });
 
+// Inicializar vista
 cargarPerfilUsuario();
 cargarCatalogoSistemas();
 cargarAsignaturas();

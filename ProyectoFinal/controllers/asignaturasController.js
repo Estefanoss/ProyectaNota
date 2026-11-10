@@ -1,6 +1,9 @@
 const db = require('../db');
 
+// ============================================================================
 // CATÁLOGO OFICIAL DE CURSOS DE PRIMER AÑO (INGENIERÍA DE SISTEMAS)
+// Incluye los 6 pesos porcentuales: Examen Teoría + Evaluación Continua en cada Fase
+// ============================================================================
 const CATALOGO_RESPALDO_SISTEMAS = [
     // PRIMER AÑO - PRIMER SEMESTRE
     { id: 1, codigo: '2501101', ciclo: 'Primer Semestre', nombre_curso: 'Álgebra Lineal', creditos: 4, nota_minima_aprobatoria: 10.50, peso_parcial1: 17, peso_continua1: 13, peso_parcial2: 17, peso_continua2: 13, peso_final: 23, peso_continua3: 17 },
@@ -21,7 +24,10 @@ const CATALOGO_RESPALDO_SISTEMAS = [
     { id: 14, codigo: '2501214', ciclo: 'Segundo Semestre', nombre_curso: 'Taller de Narrativa Digital', creditos: 3, nota_minima_aprobatoria: 10.50, peso_parcial1: 15, peso_continua1: 15, peso_parcial2: 18, peso_continua2: 17, peso_final: 18, peso_continua3: 17 }
 ];
 
-// CÁLCULO DE PROMEDIO PONDERADO Y PROYECCIÓN 
+// ============================================================================
+// FUNCIÓN AUXILIAR: CÁLCULO DE PROMEDIO PONDERADO Y PROYECCIÓN (6 RUBROS)
+// Evalúa los 3 Exámenes Parciales + las 3 Evaluaciones Continuas (Suma = 100%)
+// ============================================================================
 function calcularMetricasAsignatura(curso) {
     const notaMinima = Number(curso.nota_minima_aprobatoria ?? 10.5);
 
@@ -171,7 +177,9 @@ function validarDatosAsignatura(body) {
     };
 }
 
+// ============================================================================
 // 0. OBTENER CATÁLOGO DE CURSOS DE INGENIERÍA DE SISTEMAS (GET /api/asignaturas/catalogo)
+// ============================================================================
 exports.getCatalogoSistemas = async (req, res) => {
     try {
         const result = await db.query(
@@ -189,7 +197,9 @@ exports.getCatalogoSistemas = async (req, res) => {
     }
 };
 
+// ============================================================================
 // 1. LISTAR TODAS LAS ASIGNATURAS DEL USUARIO (GET /api/asignaturas)
+// ============================================================================
 exports.getAsignaturas = async (req, res, next) => {
     try {
         const result = await db.query(
@@ -211,7 +221,9 @@ exports.getAsignaturas = async (req, res, next) => {
     }
 };
 
+// ============================================================================
 // 2. OBTENER UNA ASIGNATURA POR ID (GET /api/asignaturas/:id)
+// ============================================================================
 exports.getAsignaturaById = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -245,7 +257,9 @@ exports.getAsignaturaById = async (req, res, next) => {
     }
 };
 
+// ============================================================================
 // 3. CREAR NUEVA ASIGNATURA (POST /api/asignaturas)
+// ============================================================================
 exports.createAsignatura = async (req, res, next) => {
     try {
         const validacion = validarDatosAsignatura(req.body);
@@ -296,7 +310,9 @@ exports.createAsignatura = async (req, res, next) => {
     }
 };
 
+// ============================================================================
 // 4. ACTUALIZAR ASIGNATURA Y RECALCULAR PROYECCIÓN (PUT /api/asignaturas/:id)
+// ============================================================================
 exports.updateAsignatura = async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -373,7 +389,9 @@ exports.updateAsignatura = async (req, res, next) => {
     }
 };
 
+// ============================================================================
 // 5. ELIMINAR ASIGNATURA (DELETE /api/asignaturas/:id)
+// ============================================================================
 exports.deleteAsignatura = async (req, res, next) => {
     try {
         const id = Number(req.params.id);

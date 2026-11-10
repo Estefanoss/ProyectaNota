@@ -3,8 +3,10 @@ const router = express.Router();
 const asignaturasController = require('../controllers/asignaturasController');
 const { requireAuth } = require('../middleware/authMiddleware');
 
+// Todas las rutas del CRUD de asignaturas están protegidas por el middleware de sesión
 router.use(requireAuth);
 
+// Nuevo endpoint para cargar la malla de Ingeniería de Sistemas con sus pesos preconfigurados
 router.get('/catalogo', asignaturasController.getCatalogoSistemas);
 
 router.get('/', asignaturasController.getAsignaturas);
