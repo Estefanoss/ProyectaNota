@@ -80,6 +80,6 @@ app.use((err, req, res, next) => {
 });
 
 // Inicialización del servidor
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Servidor Full Stack ejecutándose en http://localhost:${PORT}`);
 });
