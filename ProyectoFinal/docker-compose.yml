@@ -1,46 +1,48 @@
-
 services:
   db:
     image: postgres:16-alpine
-    container_name: proyectanota_postgres
+    container_name: aulavirtual_postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres123}
-      POSTGRES_DB: ${DB_NAME:-gestion_academica}
+      POSTGRES_DB: ${DB_NAME:-aula_virtual}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-gestion_academica}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-aula_virtual}"]
       interval: 5s
       timeout: 5s
       retries: 5
 
-  # Servidor Backend (Node.js/Express) + Páginas Web Frontend (public/)
   web:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: proyectanota_webapp
+    container_name: aulavirtual_webapp
     restart: unless-stopped
     ports:
-      - "${DB_PORT:-5433}:5432"
+      - "${PORT:-3000}:3000"
     environment:
       PORT: 3000
       NODE_ENV: ${NODE_ENV:-development}
-      SESSION_SECRET: ${SESSION_SECRET:-clave_secreta_docker_super_segura_2026}
+      COOKIE_SECURE: "false"
+      SESSION_SECRET: ${SESSION_SECRET:-clave_secreta_docker_aula_virtual_2026}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgres123}
-      DB_NAME: ${DB_NAME:-gestion_academica}
+      DB_NAME: ${DB_NAME:-aula_virtual}
       DB_HOST: db
       DB_PORT: 5432
       DB_SSL: "false"
+    volumes:
+      - uploads_data:/usr/src/app/uploads
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   pgdata:
+  uploads_data:

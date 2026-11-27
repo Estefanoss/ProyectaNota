@@ -1,7 +1,7 @@
 {
-  "name": "proyecta-nota-fullstack",
-  "version": "1.0.0",
-  "description": "Aplicación web interactiva para calcular el promedio ponderado de parciales y proyectar la calificación requerida para aprobar asignaturas.",
+  "name": "aula-virtual-proyectanota",
+  "version": "2.3.0",
+  "description": "Aula Virtual Universitaria (Profesor y Estudiante) con gestión de estudiantes, docentes, cursos, matrículas, materiales, actividades, calificaciones y extensión de Calculadora de Parciales (ProyectaNota).",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -15,6 +15,7 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-session": "^1.18.0",
+    "multer": "^2.0.2",
     "pg": "^8.12.0"
   }
 }
