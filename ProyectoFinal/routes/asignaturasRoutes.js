@@ -6,6 +6,7 @@ const { requireAuth } = require('../middleware/authMiddleware');
 router.use(requireAuth);
 
 router.get('/catalogo', asignaturasController.getCatalogoSistemas);
+router.get('/simulador-aula', asignaturasController.getSimuladorAula);
 
 router.get('/', asignaturasController.getAsignaturas);
 router.get('/:id', asignaturasController.getAsignaturaById);
