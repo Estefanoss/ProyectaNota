@@ -2,28 +2,24 @@ const loginForm = document.getElementById('loginForm');
 const alertMessage = document.getElementById('alertMessage');
 const btnSubmit = document.getElementById('btnSubmit');
 
-function mostrarAlerta(texto, tipo = 'danger') {
-    alertMessage.textContent = texto;
-    alertMessage.className = `alert alert-${tipo}`;
-}
-
 async function verificarSesionActiva() {
     try {
         const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
         if (res.ok) {
             window.location.replace('/dashboard.html');
         }
-    } catch (err) {
-    }
+    } catch (_) {}
 }
 
 loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('email').value.trim();
     const password = document.getElementById('password').value;
+    const rolRadio = document.querySelector('input[name="rolLogin"]:checked');
+    const rol = rolRadio ? rolRadio.value : 'estudiante';
 
     if (!email || !password) {
-        mostrarAlerta('Por favor, completa tu correo y contraseña.', 'warning');
+        AppAPI.showAlert(alertMessage, 'Por favor, completa tu correo y contraseña.', 'warning');
         return;
     }
 
@@ -31,25 +27,14 @@ loginForm.addEventListener('submit', async (e) => {
     btnSubmit.textContent = 'Verificando credenciales...';
 
     try {
-        const response = await fetch('/api/auth/login', {
+        await AppAPI.fetchJSON('/api/auth/login', {
             method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
+            body: { email, password, rol }
         });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || 'Credenciales incorrectas.');
-        }
-
-        mostrarAlerta('Acceso concedido. Redirigiendo a tu panel...', 'success');
-        setTimeout(() => {
-            window.location.assign('/dashboard.html');
-        }, 500);
+        AppAPI.showAlert(alertMessage, 'Acceso concedido. Redirigiendo a tu panel...', 'success');
+        setTimeout(() => window.location.assign('/dashboard.html'), 450);
     } catch (error) {
-        mostrarAlerta(error.message, 'danger');
+        AppAPI.showAlert(alertMessage, error.message, 'danger');
     } finally {
         btnSubmit.disabled = false;
         btnSubmit.textContent = 'Iniciar sesión';
