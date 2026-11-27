@@ -2,7 +2,8 @@
 
 ## Descripción de la aplicación web
 
-* Se trata de una aplicación web interactiva que permite a los estudiantes universitarios calcular su promedio ponderado de parciales y proyectar la calificación requerida para aprobar asignaturas.
+* Se trata de una aplicación web interactiva que gestiona a estudiantes, cursos, docentes, matrículas, materiales, actividades y
+calificaciones. Además permite que los estudiantes calculen su promedio ponderado de parciales y proyectar la calificación requerida para aprobar asignaturas.
 
 | Equipo | Rol | Porcentaje |
 | :--- | :--- | :---: |
