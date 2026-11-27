@@ -1,5 +1,3 @@
-
-
 -- Tabla de Usuarios 
 CREATE TABLE IF NOT EXISTS usuarios (
     id SERIAL PRIMARY KEY,
@@ -64,7 +62,6 @@ ON CONFLICT (codigo) DO UPDATE SET
     peso_final = EXCLUDED.peso_final,
     peso_continua3 = EXCLUDED.peso_continua3;
 
--- Tabla de Asignaturas / Cursos con las 6 Evaluaciones (3 Exámenes + 3 Evaluaciones Continuas)
 CREATE TABLE IF NOT EXISTS asignaturas (
     id SERIAL PRIMARY KEY,
     usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,

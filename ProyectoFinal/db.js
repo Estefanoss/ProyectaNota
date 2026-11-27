@@ -1,9 +1,6 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-// 1. Entorno Local (localhost sin SSL)
-// 2. Entorno Docker Compose (host 'db' en red interna sin SSL)
-// 3. Entorno Nube PaaS Render / Supabase (DATABASE_URL con SSL activo - Lab 09)
 const useSSL =
     process.env.DB_SSL === 'true' ||
     (Boolean(process.env.DATABASE_URL) && process.env.DB_SSL !== 'false');

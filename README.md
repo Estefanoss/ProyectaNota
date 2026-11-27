@@ -17,8 +17,7 @@
 | **Informes** | |
 | lab07 |  https://github.com/Estefanoss/calculadora-de-parciales/tree/main/Lab07 |
 | lab08 |  https://github.com/Estefanoss/calculadora-de-parciales/tree/main/Lab08 |
-| lab09 |  |
-| Informe Final | |
+| Informe Final | https://github.com/Estefanoss/calculadora-de-parciales/tree/main/ProyectoFinal |
 
 ## Tecnología Utilizada
 
@@ -33,3 +32,6 @@
 | | Express |
 | **BD** | SQL |
 | **Despliegue** | Docker |
+
+## Estructura del proyecto
+ ![image alt](https://github.com/Estefanoss/calculadora-de-parciales/blob/55c952ab3101f80e3b628949eec2a5eda719bc88/estructuraProyecto.png)
