@@ -11,5 +11,6 @@
             "username": "postgres",
             "name": "localhost"
         }
-    ]
+    ],
+    "postman.settings.dotenv-detection-notification-visibility": false
 }
