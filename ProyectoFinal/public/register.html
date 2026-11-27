@@ -3,15 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear Cuenta | ProyectaNota Universitaria</title>
+    <title>Crear Cuenta | Aula Virtual Universitaria</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/css/styles.css">
-    <script src="/js/register.js" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=guinda4">
+    <script src="js/api.js?v=guinda4" defer></script>
+    <script src="js/register.js?v=guinda4" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-dark navbar-brand-custom py-3 shadow-sm">
         <div class="container">
-            <span class="navbar-brand mb-0 h4 fw-bold">ProyectaNota · Sistema de Proyección Académica</span>
+            <span class="navbar-brand mb-0 h4 fw-bold">ProyectaNota · Aula Virtual Universitaria</span>
             <a href="/" class="btn btn-outline-light btn-sm">Ir al Login</a>
         </div>
     </nav>
@@ -19,13 +20,30 @@
     <main class="auth-wrapper">
         <div class="auth-card p-4 p-md-5">
             <div class="text-center mb-4">
-                <h1 class="h3 fw-bold text-dark mb-1">Registro de Estudiante</h1>
-                <p class="text-secondary small mb-0">Crea tu cuenta segura para administrar tus asignaturas y simular tus calificaciones</p>
+                <h1 class="h3 fw-bold text-dark mb-1">Registro de Usuario</h1>
+                <p class="text-secondary small mb-0">Crea tu cuenta segura para acceder al aula virtual y simular tus calificaciones</p>
             </div>
 
             <div id="alertMessage" class="alert d-none" role="alert"></div>
 
             <form id="registerForm" novalidate>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Tipo de cuenta</label>
+                    <div class="btn-group w-100" role="group" aria-label="Tipo de cuenta">
+                        <input type="radio" class="btn-check" name="rolRegister" id="regEstudiante" value="estudiante" checked>
+                        <label class="btn btn-outline-guinda btn-sm fw-semibold" for="regEstudiante">Estudiante</label>
+
+                        <input type="radio" class="btn-check" name="rolRegister" id="regDocente" value="docente">
+                        <label class="btn btn-outline-guinda btn-sm fw-semibold" for="regDocente">Profesor</label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="codigo_universitario" class="form-label fw-semibold">CUI (Código Único de Identificación)</label>
+                    <input type="text" id="codigo_universitario" class="form-control" placeholder="Ej. 20260452" minlength="8" maxlength="8" required>
+                    <div class="form-text small">Obligatorio: exactamente 8 caracteres sin espacios.</div>
+                </div>
+
                 <div class="mb-3">
                     <label for="nombre" class="form-label fw-semibold">Nombre completo</label>
                     <input type="text" id="nombre" class="form-control" placeholder="Ej. Oscar Bobadilla Soto" maxlength="100" required>
@@ -33,12 +51,22 @@
 
                 <div class="mb-3">
                     <label for="email" class="form-label fw-semibold">Correo electrónico</label>
-                    <input type="email" id="email" class="form-control" placeholder="estudiante@universidad.edu.pe" maxlength="100" required>
+                    <input type="email" id="email" class="form-control" placeholder="estudiante@unsa.edu.pe" maxlength="100" required>
                 </div>
 
                 <div class="mb-3">
-                    <label for="carrera" class="form-label fw-semibold">Carrera profesional</label>
-                    <input type="text" id="carrera" class="form-control" placeholder="Ingeniería de Sistemas" value="Ingeniería de Sistemas" maxlength="80" required>
+                    <label for="carrera" class="form-label fw-semibold">Carrera profesional (Ingeniería - UNSA)</label>
+                    <select id="carrera" class="form-select" required>
+                        <option value="">-- Selecciona tu escuela profesional --</option>
+                        <option value="Ingeniería de Sistemas" selected>Ingeniería de Sistemas</option>
+                        <option value="Ingeniería Civil">Ingeniería Civil</option>
+                        <option value="Ingeniería Industrial">Ingeniería Industrial</option>
+                        <option value="Ingeniería Electrónica">Ingeniería Electrónica</option>
+                        <option value="Ingeniería Mecánica">Ingeniería Mecánica</option>
+                        <option value="Ingeniería Eléctrica">Ingeniería Eléctrica</option>
+                        <option value="Ingeniería de Telecomunicaciones">Ingeniería de Telecomunicaciones</option>
+                        <option value="Ingeniería Química">Ingeniería Química</option>
+                    </select>
                 </div>
 
                 <div class="row g-2 mb-4">
@@ -52,7 +80,7 @@
                     </div>
                 </div>
 
-                <button type="submit" id="btnRegister" class="btn btn-primary btn-lg w-100 fw-semibold">
+                <button type="submit" id="btnRegister" class="btn btn-guinda btn-lg w-100 fw-semibold">
                     Registrarme
                 </button>
             </form>
@@ -60,14 +88,14 @@
             <hr class="my-4">
             <p class="text-center text-secondary mb-0">
                 ¿Ya tienes una cuenta registrada?
-                <a href="/" class="fw-semibold text-primary text-decoration-none">Inicia sesión</a>
+                <a href="/" class="fw-semibold text-guinda text-decoration-none">Inicia sesión</a>
             </p>
         </div>
     </main>
 
     <footer class="py-3 text-center text-secondary small border-top bg-white">
         <div class="container">
-            Escuela Profesional de Ingeniería de Sistemas · Seguridad con bcryptjs (Salted Hash) y Consultas Parametrizadas
+            Escuela Profesional de Ingeniería de Sistemas · Seguridad con bcryptjs y Consultas Parametrizadas
         </div>
     </footer>
 </body>
