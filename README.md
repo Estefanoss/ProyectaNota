@@ -34,4 +34,4 @@
 | **Despliegue** | Docker |
 
 ## Estructura del proyecto
- ![image alt](https://github.com/Estefanoss/calculadora-de-parciales/blob/55c952ab3101f80e3b628949eec2a5eda719bc88/estructuraProyecto.png)
+ ![image alt](https://github.com/Estefanoss/calculadora-de-parciales/blob/55c952ab3101f80e3b628949eec2a5eda719bc88/estructuraProyecto.png](https://github.com/Estefanoss/calculadora-de-parciales/blob/85f0b348c905080250fa7344e09056c4c580c0af/estructuraProyecto.png)
