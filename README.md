@@ -1,4 +1,5 @@
-# Proyecto : Calculadora de Parciales
+# Proyecto : Proyecta Nota
+
 
 ## Descripción de la aplicación web
 
