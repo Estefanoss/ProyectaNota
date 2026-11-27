@@ -1,465 +1,542 @@
-const courseForm = document.getElementById('courseForm');
-const coursesTableBody = document.getElementById('coursesTableBody');
-const globalAlert = document.getElementById('globalAlert');
-const formTitle = document.getElementById('formTitle');
-const btnSaveCourse = document.getElementById('btnSaveCourse');
-const btnCancelEdit = document.getElementById('btnCancelEdit');
-const btnRefresh = document.getElementById('btnRefresh');
-const btnLogout = document.getElementById('btnLogout');
-const selectorCatalogoSistemas = document.getElementById('selectorCatalogoSistemas');
+let currentUser = null;
+let catalogoCursos = [];
+let listaUsuarios = [];
+let listaCursos = [];
+let modalUsuarioBS = null;
+let modalCursoBS = null;
 
-let listaAsignaturasCache = [];
-let catalogoCursosSistemas = [];
+async function initDashboard() {
+    document.getElementById('btnLogout').addEventListener('click', AppAPI.logout);
 
-function mostrarMensaje(texto, tipo = 'success') {
-    globalAlert.textContent = texto;
-    globalAlert.className = `alert alert-${tipo}`;
-    setTimeout(() => {
-        globalAlert.className = 'alert d-none';
-    }, 4500);
-}
+    modalUsuarioBS = new bootstrap.Modal(document.getElementById('modalUsuario'));
+    modalCursoBS = new bootstrap.Modal(document.getElementById('modalCurso'));
 
-async function peticionAPI(url, opciones = {}) {
-    const response = await fetch(url, {
-        credentials: 'same-origin',
-        ...opciones,
-        headers: {
-            ...(opciones.body ? { 'Content-Type': 'application/json' } : {}),
-            ...opciones.headers
-        }
-    });
-
-    const payload = await response.json().catch(() => ({}));
-
-    if (response.status === 401) {
+    try {
+        const perfil = await AppAPI.fetchJSON('/api/auth/me');
+        currentUser = perfil.data;
+    } catch (_) {
         window.location.replace('/');
-        throw new Error('Tu sesión ha expirado. Inicia sesión nuevamente.');
-    }
-
-    if (!response.ok) {
-        throw new Error(payload.message || 'Error al procesar la solicitud en el servidor.');
-    }
-
-    return payload;
-}
-
-async function cargarPerfilUsuario() {
-    try {
-        const res = await peticionAPI('/api/perfil');
-        const user = res.data;
-        document.getElementById('userNameDisplay').textContent = user.nombre;
-        document.getElementById('userMetaDisplay').textContent = `${user.carrera} · ${user.email}`;
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-async function cargarCatalogoSistemas() {
-    if (!selectorCatalogoSistemas) return;
-    try {
-        const res = await peticionAPI('/api/asignaturas/catalogo');
-        catalogoCursosSistemas = res.data || [];
-
-        const ciclosMap = {};
-        catalogoCursosSistemas.forEach((curso) => {
-            if (!ciclosMap[curso.ciclo]) {
-                ciclosMap[curso.ciclo] = [];
-            }
-            ciclosMap[curso.ciclo].push(curso);
-        });
-
-        selectorCatalogoSistemas.innerHTML = '<option value="">-- Selecciona un curso del Plan de Estudios o personaliza --</option>';
-
-        Object.keys(ciclosMap).forEach((nombreCiclo) => {
-            const optgroup = document.createElement('optgroup');
-            optgroup.label = `Primer Año · ${nombreCiclo}`;
-
-            ciclosMap[nombreCiclo].forEach((c) => {
-                const f1 = Number(c.peso_parcial1) + Number(c.peso_continua1);
-                const f2 = Number(c.peso_parcial2) + Number(c.peso_continua2);
-                const f3 = Number(c.peso_final) + Number(c.peso_continua3);
-
-                const option = document.createElement('option');
-                option.value = c.codigo;
-                option.textContent = `${c.codigo} - ${c.nombre_curso} (${c.creditos} créd. | F1:${f1}% [Ex:${Number(c.peso_parcial1)}%+EC:${Number(c.peso_continua1)}%] · F2:${f2}% · F3:${f3}%)`;
-                optgroup.appendChild(option);
-            });
-
-            selectorCatalogoSistemas.appendChild(optgroup);
-        });
-    } catch (error) {
-        console.error('Error cargando catálogo de Ingeniería de Sistemas:', error);
-    }
-}
-
-if (selectorCatalogoSistemas) {
-    selectorCatalogoSistemas.addEventListener('change', (e) => {
-        const codigoSeleccionado = e.target.value;
-        if (!codigoSeleccionado) return;
-
-        const cursoPlantilla = catalogoCursosSistemas.find((c) => c.codigo === codigoSeleccionado);
-        if (!cursoPlantilla) return;
-
-        document.getElementById('nombre_curso').value = cursoPlantilla.nombre_curso;
-        document.getElementById('creditos').value = cursoPlantilla.creditos;
-        document.getElementById('nota_minima_aprobatoria').value = Number(cursoPlantilla.nota_minima_aprobatoria);
-
-        document.getElementById('peso_parcial1').value = Number(cursoPlantilla.peso_parcial1);
-        document.getElementById('peso_continua1').value = Number(cursoPlantilla.peso_continua1);
-        document.getElementById('peso_parcial2').value = Number(cursoPlantilla.peso_parcial2);
-        document.getElementById('peso_continua2').value = Number(cursoPlantilla.peso_continua2);
-        document.getElementById('peso_final').value = Number(cursoPlantilla.peso_final);
-        document.getElementById('peso_continua3').value = Number(cursoPlantilla.peso_continua3);
-
-        actualizarSimuladorEnVivo();
-    });
-}
-
-function actualizarSimuladorEnVivo() {
-    const minAprobatoria = Number(document.getElementById('nota_minima_aprobatoria').value) || 10.5;
-
-    const pEx1 = Number(document.getElementById('peso_parcial1').value) || 0;
-    const pEc1 = Number(document.getElementById('peso_continua1').value) || 0;
-    const pEx2 = Number(document.getElementById('peso_parcial2').value) || 0;
-    const pEc2 = Number(document.getElementById('peso_continua2').value) || 0;
-    const pEx3 = Number(document.getElementById('peso_final').value) || 0;
-    const pEc3 = Number(document.getElementById('peso_continua3').value) || 0;
-
-    document.getElementById('subtotalFase1').textContent = `Total Fase 1: ${Number((pEx1 + pEc1).toFixed(1))}%`;
-    document.getElementById('subtotalFase2').textContent = `Total Fase 2: ${Number((pEx2 + pEc2).toFixed(1))}%`;
-    document.getElementById('subtotalFase3').textContent = `Total Fase 3: ${Number((pEx3 + pEc3).toFixed(1))}%`;
-
-    const valNota = (id) => {
-        const raw = document.getElementById(id).value.trim();
-        return raw === '' ? null : Number(raw);
-    };
-
-    const rubros = [
-        { peso: pEx1, nota: valNota('nota_parcial1') },
-        { peso: pEc1, nota: valNota('nota_continua1') },
-        { peso: pEx2, nota: valNota('nota_parcial2') },
-        { peso: pEc2, nota: valNota('nota_continua2') },
-        { peso: pEx3, nota: valNota('nota_final') },
-        { peso: pEc3, nota: valNota('nota_continua3') }
-    ];
-
-    const sumaPesos = Number((pEx1 + pEc1 + pEx2 + pEc2 + pEx3 + pEc3).toFixed(2));
-    const badgePesos = document.getElementById('liveSumaPesos');
-    badgePesos.textContent = `Suma Total: ${sumaPesos}%`;
-    badgePesos.className = sumaPesos === 100 ? 'badge bg-primary' : 'badge bg-danger';
-
-    let acumulados = 0;
-    let pesoRestante = 0;
-
-    rubros.forEach((r) => {
-        if (r.nota !== null) {
-            acumulados += r.nota * (r.peso / 100);
-        } else {
-            pesoRestante += r.peso;
-        }
-    });
-
-    document.getElementById('livePuntosAcumulados').textContent = acumulados.toFixed(2);
-    document.getElementById('liveMetaNota').textContent = minAprobatoria.toFixed(2);
-
-    const textoEl = document.getElementById('liveProyeccionTexto');
-
-    if (sumaPesos !== 100) {
-        textoEl.textContent = 'Ajusta los porcentajes para que los 6 rubros (Exámenes + Continuas) sumen exactamente 100%.';
-        textoEl.className = 'small fw-semibold text-danger';
         return;
     }
 
-    if (pesoRestante === 0) {
-        if (acumulados >= minAprobatoria) {
-            textoEl.textContent = `¡Asignatura aprobada! Promedio ponderado final: ${acumulados.toFixed(2)}.`;
-            textoEl.className = 'small fw-semibold text-success';
-        } else {
-            textoEl.textContent = `Asignatura desaprobada con ${acumulados.toFixed(2)} (faltaron ${(minAprobatoria - acumulados).toFixed(2)} pts).`;
-            textoEl.className = 'small fw-semibold text-danger';
-        }
+    renderHeader();
+    configurarVistasPorRol();
+    await cargarDatosSegunRol();
+    bindEventListeners();
+}
+
+function renderHeader() {
+    const rolLabel = currentUser.rol === 'docente' ? 'Profesor' : 'Estudiante';
+    document.getElementById('userNameDisplay').textContent = `${currentUser.nombre} (${rolLabel})`;
+    document.getElementById('userMetaDisplay').textContent = `CUI: ${currentUser.codigo_universitario} · ${currentUser.carrera}`;
+}
+
+function configurarVistasPorRol() {
+    if (currentUser.rol === 'docente') {
+        document.getElementById('tab-cursos').textContent = 'Gestión de Cursos';
+        document.getElementById('cursosSectionTitle').textContent = 'Cursos del Aula Virtual';
+        document.getElementById('cursosSectionSubtitle').textContent = 'Crea cursos, asigna profesores y entra a cada aula para publicar materiales, actividades y calificaciones.';
+        document.getElementById('btnNuevoCurso').classList.remove('d-none');
+        document.getElementById('li-tab-usuarios').classList.remove('d-none');
+        document.getElementById('li-tab-matriculas').classList.remove('d-none');
     } else {
-        const requerida = (minAprobatoria - acumulados) / (pesoRestante / 100);
-        if (requerida <= 0) {
-            textoEl.textContent = `¡Ya aprobaste matemáticamente! Tienes ${acumulados.toFixed(2)} pts asegurados.`;
-            textoEl.className = 'small fw-semibold text-success';
-        } else if (requerida > 20) {
-            textoEl.textContent = `Riesgo crítico: necesitarías ${requerida.toFixed(2)}/20 en el ${pesoRestante}% restante.`;
-            textoEl.className = 'small fw-semibold text-danger';
-        } else {
-            textoEl.textContent = `Proyección: Necesitas promediar al menos ${requerida.toFixed(2)} / 20 en el ${pesoRestante}% restante.`;
-            textoEl.className = 'small fw-semibold text-primary';
-        }
+        document.getElementById('tab-cursos').textContent = 'Mis Cursos Matriculados';
+        document.getElementById('cursosSectionTitle').textContent = 'Mis Cursos del Semestre';
+        document.getElementById('li-tab-oferta').classList.remove('d-none');
+        document.getElementById('li-tab-notas').classList.remove('d-none');
     }
 }
 
-document.querySelectorAll('.calc-input').forEach((input) => {
-    input.addEventListener('input', actualizarSimuladorEnVivo);
-});
+async function cargarDatosSegunRol() {
+    await cargarCursos();
 
-async function cargarAsignaturas() {
+    if (currentUser.rol === 'docente') {
+        await Promise.all([cargarCatalogo(), cargarUsuarios(), cargarMatriculasDocente()]);
+        renderKPIsDocente();
+    } else {
+        await Promise.all([cargarOfertaEstudiante(), cargarMisNotasEstudiante()]);
+    }
+}
+
+function renderKPIs(items) {
+    document.getElementById('kpiRow').innerHTML = items.map((k) => `
+        <div class="col-md-3 col-sm-6">
+            <div class="kpi-card p-3 h-100">
+                <div class="text-secondary small fw-semibold">${AppAPI.escapeHTML(k.label)}</div>
+                <div class="h3 fw-bold ${k.color || 'text-dark'} mt-1 mb-0">${AppAPI.escapeHTML(k.value)}</div>
+                <div class="text-muted small">${AppAPI.escapeHTML(k.sub || '')}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderKPIsDocente() {
+    const estudiantes = listaUsuarios.filter((u) => u.rol === 'estudiante').length;
+    const profesores = listaUsuarios.filter((u) => u.rol === 'docente').length;
+    const totalMat = listaCursos.reduce((acc, c) => acc + Number(c.total_estudiantes || 0), 0);
+
+    renderKPIs([
+        { label: 'Cursos / Secciones', value: listaCursos.length, sub: 'Aulas activas en el sistema', color: 'text-dark' },
+        { label: 'Estudiantes', value: estudiantes, sub: 'Alumnos registrados', color: 'text-guinda' },
+        { label: 'Profesores', value: profesores, sub: 'Docentes registrados', color: 'text-success' },
+        { label: 'Matrículas Activas', value: totalMat, sub: 'Inscripciones vigentes', color: 'text-warning' }
+    ]);
+}
+
+// ==================== CURSOS ====================
+async function cargarCursos() {
+    const res = await AppAPI.fetchJSON('/api/cursos');
+    listaCursos = res.data || [];
+    const grid = document.getElementById('cursosGrid');
+
+    if (listaCursos.length === 0) {
+        grid.innerHTML = `
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-3 p-4 text-center text-secondary">
+                    ${currentUser.rol === 'estudiante'
+                        ? 'Aún no estás matriculado en ningún curso. Ve a la pestaña <strong>Matricularme en Cursos</strong>.'
+                        : 'No hay cursos registrados todavía. Usa el botón <strong>+ Nuevo Curso</strong>.'}
+                </div>
+            </div>`;
+        return;
+    }
+
+    grid.innerHTML = listaCursos.map((c) => `
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-guinda">${AppAPI.escapeHTML(c.codigo)} · G-${AppAPI.escapeHTML(c.grupo)}</span>
+                        <span class="badge bg-light text-dark border">${AppAPI.escapeHTML(c.periodo)} · ${c.creditos} créd.</span>
+                    </div>
+                    <h3 class="h6 fw-bold text-dark mb-1">${AppAPI.escapeHTML(c.nombre)}</h3>
+                    <p class="small text-secondary mb-3 flex-grow-1">${AppAPI.escapeHTML(c.descripcion || 'Sin descripción registrada.')}</p>
+                    <div class="small text-muted mb-3">
+                        <div><strong>Profesor:</strong> ${AppAPI.escapeHTML(c.docente_nombre || 'Sin asignar')}</div>
+                        <div>
+                            Materiales: <strong>${c.total_materiales || 0}</strong> ·
+                            Actividades: <strong>${c.total_actividades || 0}</strong>
+                            ${currentUser.rol === 'docente' ? ` · Alumnos: <strong>${c.total_estudiantes || 0}</strong>` : ''}
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-auto">
+                        <a href="/curso.html?id=${c.id}" class="btn btn-guinda btn-sm fw-semibold flex-grow-1">Ingresar al Aula</a>
+                        ${currentUser.rol === 'docente' ? `
+                            <button class="btn btn-outline-guinda btn-sm btn-edit-curso" data-id="${c.id}">Editar</button>
+                            <button class="btn btn-outline-danger btn-sm btn-del-curso" data-id="${c.id}">Eliminar</button>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    grid.querySelectorAll('.btn-edit-curso').forEach((btn) => {
+        btn.addEventListener('click', () => abrirModalEditarCurso(Number(btn.dataset.id)));
+    });
+    grid.querySelectorAll('.btn-del-curso').forEach((btn) => {
+        btn.addEventListener('click', () => eliminarCurso(Number(btn.dataset.id)));
+    });
+}
+
+async function cargarCatalogo() {
+    const res = await AppAPI.fetchJSON('/api/asignaturas/catalogo');
+    catalogoCursos = res.data || [];
+    const sel = document.getElementById('curCatalogoSelect');
+    sel.innerHTML = '<option value="">-- Selecciona un curso del Plan de Estudios o personaliza --</option>' +
+        catalogoCursos.map((c) =>
+            `<option value="${c.id}">${AppAPI.escapeHTML(c.codigo)} - ${AppAPI.escapeHTML(c.nombre_curso)} (${c.creditos} créd.)</option>`
+        ).join('');
+}
+
+function actualizarSumaPesosCurso() {
+    const vals = ['curPesoP1', 'curPesoC1', 'curPesoP2', 'curPesoC2', 'curPesoF', 'curPesoC3']
+        .map((id) => Number(document.getElementById(id).value || 0));
+    const suma = Number(vals.reduce((a, b) => a + b, 0).toFixed(2));
+    const badge = document.getElementById('curSumaPesosBadge');
+    badge.textContent = `Suma Total: ${suma}%`;
+    badge.className = `badge ${suma === 100 ? 'bg-guinda' : 'bg-danger'}`;
+}
+
+function poblarSelectDocentes() {
+    const sel = document.getElementById('curDocenteId');
+    const docentes = listaUsuarios.filter((u) => u.rol === 'docente');
+    sel.innerHTML = '<option value="">-- Sin asignar --</option>' +
+        docentes.map((d) => `<option value="${d.id}">${AppAPI.escapeHTML(d.nombre)} (CUI: ${AppAPI.escapeHTML(d.codigo_universitario)})</option>`).join('');
+}
+
+function abrirModalNuevoCurso() {
+    document.getElementById('modalCursoTitle').textContent = 'Nuevo Curso / Sección';
+    document.getElementById('formCurso').reset();
+    document.getElementById('curId').value = '';
+    document.getElementById('curPeriodo').value = '2026-B';
+    document.getElementById('curGrupo').value = 'A';
+    document.getElementById('curNotaMinima').value = '10.5';
+    poblarSelectDocentes();
+    document.getElementById('curDocenteId').value = currentUser.id;
+    actualizarSumaPesosCurso();
+    modalCursoBS.show();
+}
+
+function abrirModalEditarCurso(cursoId) {
+    const c = listaCursos.find((x) => x.id === cursoId);
+    if (!c) return;
+    poblarSelectDocentes();
+    document.getElementById('modalCursoTitle').textContent = `Editando: ${c.nombre}`;
+    document.getElementById('curId').value = c.id;
+    document.getElementById('curCodigo').value = c.codigo;
+    document.getElementById('curNombre').value = c.nombre;
+    document.getElementById('curCreditos').value = c.creditos;
+    document.getElementById('curPeriodo').value = c.periodo;
+    document.getElementById('curGrupo').value = c.grupo;
+    document.getElementById('curDocenteId').value = c.docente_id || '';
+    document.getElementById('curNotaMinima').value = c.nota_minima_aprobatoria;
+    document.getElementById('curDescripcion').value = c.descripcion || '';
+    document.getElementById('curPesoP1').value = c.peso_parcial1;
+    document.getElementById('curPesoC1').value = c.peso_continua1;
+    document.getElementById('curPesoP2').value = c.peso_parcial2;
+    document.getElementById('curPesoC2').value = c.peso_continua2;
+    document.getElementById('curPesoF').value = c.peso_final;
+    document.getElementById('curPesoC3').value = c.peso_continua3;
+    actualizarSumaPesosCurso();
+    modalCursoBS.show();
+}
+
+async function eliminarCurso(id) {
+    if (!confirm('¿Estás seguro de eliminar este curso y sus registros asociados?')) return;
     try {
-        const res = await peticionAPI('/api/asignaturas');
-        listaAsignaturasCache = res.data || [];
-        renderizarTabla(listaAsignaturasCache);
-        actualizarKPIs(listaAsignaturasCache);
+        await AppAPI.fetchJSON(`/api/cursos/${id}`, { method: 'DELETE' });
+        AppAPI.showAlert('globalAlert', 'Curso eliminado correctamente.', 'success');
+        await cargarDatosSegunRol();
     } catch (error) {
-        mostrarMensaje(error.message, 'danger');
+        AppAPI.showAlert('globalAlert', error.message, 'danger');
     }
 }
 
-function actualizarKPIs(cursos) {
-    const totalCursos = cursos.length;
-    let totalCreditos = 0;
-    let sumaPonderadaSemestre = 0;
+// ==================== ESTUDIANTE: OFERTA Y CALIFICACIONES ====================
+async function cargarOfertaEstudiante() {
+    const res = await AppAPI.fetchJSON('/api/cursos?scope=disponibles');
+    const cursos = res.data || [];
+    const tbody = document.getElementById('tablaOfertaCursos');
+
+    if (cursos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">No hay cursos activos disponibles.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = cursos.map((c) => `
+        <tr>
+            <td class="ps-3"><code>${AppAPI.escapeHTML(c.codigo)}</code></td>
+            <td class="fw-bold text-dark">${AppAPI.escapeHTML(c.nombre)}</td>
+            <td>${AppAPI.escapeHTML(c.periodo)} · G-${AppAPI.escapeHTML(c.grupo)}</td>
+            <td>${c.creditos} créd.</td>
+            <td>${AppAPI.escapeHTML(c.docente_nombre || 'Por asignar')}</td>
+            <td class="text-end pe-3">
+                ${c.ya_matriculado
+                    ? '<span class="badge bg-success badge-estado">Matriculado</span>'
+                    : `<button class="btn btn-guinda btn-sm fw-semibold btn-matricular-self" data-curso-id="${c.id}">Matricularme</button>`}
+            </td>
+        </tr>
+    `).join('');
+
+    tbody.querySelectorAll('.btn-matricular-self').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            try {
+                await AppAPI.fetchJSON('/api/matriculas', {
+                    method: 'POST',
+                    body: { curso_id: Number(btn.dataset.cursoId) }
+                });
+                AppAPI.showAlert('globalAlert', 'Matrícula registrada correctamente.', 'success');
+                await cargarDatosSegunRol();
+            } catch (error) {
+                AppAPI.showAlert('globalAlert', error.message, 'danger');
+            }
+        });
+    });
+}
+
+async function cargarMisNotasEstudiante() {
+    const res = await AppAPI.fetchJSON('/api/calificaciones/mis-notas');
+    const notas = res.data || [];
+    const tbody = document.getElementById('tablaMisNotas');
+
+    const totalCreditos = notas.reduce((acc, n) => acc + Number(n.creditos || 0), 0);
+    let sumaPonderada = 0;
     let aprobados = 0;
     let pendientes = 0;
 
-    cursos.forEach((c) => {
-        const cred = Number(c.creditos);
-        const acum = Number(c.calculos.puntos_acumulados);
-        totalCreditos += cred;
-        sumaPonderadaSemestre += acum * cred;
-
-        const est = c.calculos.estado_proyeccion;
-        if (est === 'APROBADO' || est === 'APROBADO_ASEGURADO') {
+    notas.forEach((n) => {
+        sumaPonderada += Number(n.calculos.puntos_acumulados || 0) * Number(n.creditos || 0);
+        if (n.calculos.estado_proyeccion === 'APROBADO' || n.calculos.estado_proyeccion === 'APROBADO_ASEGURADO') {
             aprobados++;
         } else {
             pendientes++;
         }
     });
 
-    const promedioSemestre = totalCreditos > 0 ? (sumaPonderadaSemestre / totalCreditos).toFixed(2) : '0.00';
+    const promPond = totalCreditos > 0 ? (sumaPonderada / totalCreditos).toFixed(2) : '0.00';
 
-    document.getElementById('kpiTotalCursos').textContent = totalCursos;
-    document.getElementById('kpiTotalCreditos').textContent = `${totalCreditos} créditos inscritos`;
-    document.getElementById('kpiPromedioSemestre').textContent = promedioSemestre;
-    document.getElementById('kpiCursosAprobados').textContent = aprobados;
-    document.getElementById('kpiCursosPendientes').textContent = pendientes;
-}
+    renderKPIs([
+        { label: 'Asignaturas Matriculadas', value: notas.length, sub: `${totalCreditos} créditos inscritos`, color: 'text-dark' },
+        { label: 'Promedio Ponderado Actual', value: promPond, sub: 'Ponderado por créditos', color: 'text-guinda' },
+        { label: 'Cursos Aprobados / Asegurados', value: aprobados, sub: 'Meta superada', color: 'text-success' },
+        { label: 'Cursos por Definir / Riesgo', value: pendientes, sub: 'Con evaluaciones pendientes', color: 'text-warning' }
+    ]);
 
-function obtenerBadgeEstado(estado) {
-    switch (estado) {
-        case 'APROBADO':
-        case 'APROBADO_ASEGURADO':
-            return { clase: 'bg-success', etiqueta: 'Aprobado' };
-        case 'ALCANZABLE':
-            return { clase: 'bg-primary', etiqueta: 'Meta Alcanzable' };
-        case 'EXIGENTE':
-            return { clase: 'bg-warning text-dark', etiqueta: 'Meta Exigente' };
-        case 'RIESGO_CRITICO':
-        case 'DESAPROBADO':
-            return { clase: 'bg-danger', etiqueta: 'En Riesgo / Desaprobado' };
-        default:
-            return { clase: 'bg-secondary', etiqueta: 'En curso' };
-    }
-}
-
-function renderizarTabla(cursos) {
-    coursesTableBody.replaceChildren();
-
-    if (cursos.length === 0) {
-        const tr = document.createElement('tr');
-        const td = document.createElement('td');
-        td.colSpan = 5;
-        td.className = 'text-center py-4 text-secondary';
-        td.textContent = 'Aún no has registrado asignaturas. Elige un curso de 1.° Año en el formulario izquierdo para simular tus notas.';
-        tr.appendChild(td);
-        coursesTableBody.appendChild(tr);
+    if (notas.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-4">No tienes cursos matriculados todavía.</td></tr>';
         return;
     }
 
-    cursos.forEach((curso) => {
-        const tr = document.createElement('tr');
+    const fmt = (nota, peso) => `${nota !== null && nota !== undefined ? Number(nota).toFixed(1) : 'Pend.'} (${Number(peso).toFixed(0)}%)`;
 
-        const tdCurso = document.createElement('td');
-        tdCurso.className = 'ps-3';
-        const divNombre = document.createElement('div');
-        divNombre.className = 'fw-bold text-dark';
-        divNombre.textContent = curso.nombre_curso;
-        const divMeta = document.createElement('div');
-        divMeta.className = 'text-secondary small';
-        divMeta.textContent = `${curso.creditos} créd. · Mín. aprobatoria: ${Number(curso.nota_minima_aprobatoria).toFixed(1)}`;
-        tdCurso.append(divNombre, divMeta);
+    tbody.innerHTML = notas.map((n) => `
+        <tr>
+            <td class="ps-3">
+                <div class="fw-bold text-dark">${AppAPI.escapeHTML(n.nombre_curso)}</div>
+                <div class="text-secondary small">${AppAPI.escapeHTML(n.curso_codigo)} · ${n.creditos} créd.</div>
+            </td>
+            <td class="small">
+                <div>F1: Ex ${fmt(n.nota_parcial1, n.peso_parcial1)} | EC ${fmt(n.nota_continua1, n.peso_continua1)}</div>
+                <div>F2: Ex ${fmt(n.nota_parcial2, n.peso_parcial2)} | EC ${fmt(n.nota_continua2, n.peso_continua2)}</div>
+                <div>F3: Ex ${fmt(n.nota_final, n.peso_final)} | EC ${fmt(n.nota_continua3, n.peso_continua3)}</div>
+            </td>
+            <td>
+                <strong class="text-dark">${n.calculos.puntos_acumulados.toFixed(2)} pts</strong>
+                <div class="text-muted small">Evaluado: ${n.calculos.peso_evaluado}%</div>
+            </td>
+            <td>
+                ${AppAPI.badgeEstadoHTML(n.calculos.estado_proyeccion)}
+                <div class="small text-secondary">${AppAPI.escapeHTML(n.calculos.mensaje_proyeccion)}</div>
+            </td>
+            <td class="text-end pe-3">
+                <a href="/calculadora.html?cursoId=${n.curso_id}" class="btn btn-outline-guinda btn-sm">Simular</a>
+            </td>
+        </tr>
+    `).join('');
+}
 
-        const tdNotas = document.createElement('td');
-        tdNotas.className = 'small';
-        const fmt = (nota, peso) => `${nota !== null && nota !== undefined ? Number(nota).toFixed(1) : 'Pend.'} (${Number(peso).toFixed(0)}%)`;
+// ==================== PROFESOR: USUARIOS Y MATRÍCULAS ====================
+async function cargarUsuarios() {
+    const rolFiltro = document.getElementById('filtroRolUsuario').value;
+    const url = rolFiltro ? `/api/usuarios?rol=${encodeURIComponent(rolFiltro)}` : '/api/usuarios';
+    const res = await AppAPI.fetchJSON(url);
+    if (!rolFiltro) listaUsuarios = res.data || [];
+    const rows = res.data || [];
 
-        const divF1 = document.createElement('div');
-        divF1.textContent = `F1: Ex ${fmt(curso.nota_parcial1, curso.peso_parcial1)} | EC ${fmt(curso.nota_continua1, curso.peso_continua1)}`;
-        const divF2 = document.createElement('div');
-        divF2.textContent = `F2: Ex ${fmt(curso.nota_parcial2, curso.peso_parcial2)} | EC ${fmt(curso.nota_continua2, curso.peso_continua2)}`;
-        const divF3 = document.createElement('div');
-        divF3.textContent = `F3: Ex ${fmt(curso.nota_final, curso.peso_final)} | EC ${fmt(curso.nota_continua3, curso.peso_continua3)}`;
-        tdNotas.append(divF1, divF2, divF3);
+    const tbody = document.getElementById('tablaUsuarios');
+    tbody.innerHTML = rows.map((u) => `
+        <tr>
+            <td class="ps-3"><code>${AppAPI.escapeHTML(u.codigo_universitario)}</code></td>
+            <td class="fw-bold text-dark">${AppAPI.escapeHTML(u.nombre)}</td>
+            <td>${AppAPI.escapeHTML(u.email)}</td>
+            <td class="small">${AppAPI.escapeHTML(u.carrera)}</td>
+            <td>${AppAPI.badgeRol(u.rol)}</td>
+            <td>${u.activo ? '<span class="badge bg-success">Activo</span>' : '<span class="badge bg-danger">Inactivo</span>'}</td>
+            <td class="text-end pe-3">
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-guinda btn-edit-usr" data-id="${u.id}">Editar</button>
+                    <button class="btn btn-outline-danger btn-del-usr" data-id="${u.id}">Eliminar</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
 
-        const tdAcum = document.createElement('td');
-        const strongAcum = document.createElement('strong');
-        strongAcum.className = 'text-dark';
-        strongAcum.textContent = `${curso.calculos.puntos_acumulados.toFixed(2)} pts`;
-        const divEval = document.createElement('div');
-        divEval.className = 'text-muted small';
-        divEval.textContent = `Evaluado: ${curso.calculos.peso_evaluado}%`;
-        tdAcum.append(strongAcum, divEval);
+    tbody.querySelectorAll('.btn-edit-usr').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const u = rows.find((x) => x.id === Number(btn.dataset.id));
+            if (!u) return;
+            document.getElementById('modalUsuarioTitle').textContent = 'Editar Usuario';
+            document.getElementById('usrId').value = u.id;
+            document.getElementById('usrCodigo').value = u.codigo_universitario || '';
+            document.getElementById('usrRol').value = u.rol;
+            document.getElementById('usrNombre').value = u.nombre;
+            document.getElementById('usrEmail').value = u.email;
+            document.getElementById('usrCarrera').value = u.carrera;
+            document.getElementById('usrPassword').value = '';
+            document.getElementById('usrPasswordHint').textContent = '(dejar vacía para no cambiar)';
+            document.getElementById('usrActivo').checked = Boolean(u.activo);
+            modalUsuarioBS.show();
+        });
+    });
 
-        const tdProy = document.createElement('td');
-        const infoBadge = obtenerBadgeEstado(curso.calculos.estado_proyeccion);
-        const spanBadge = document.createElement('span');
-        spanBadge.className = `badge ${infoBadge.clase} badge-estado mb-1`;
-        spanBadge.textContent = infoBadge.etiqueta;
-        const divMsg = document.createElement('div');
-        divMsg.className = 'small text-secondary';
-        divMsg.textContent = curso.calculos.mensaje_proyeccion;
-        tdProy.append(spanBadge, divMsg);
+    tbody.querySelectorAll('.btn-del-usr').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('¿Estás seguro de eliminar este usuario?')) return;
+            try {
+                await AppAPI.fetchJSON(`/api/usuarios/${btn.dataset.id}`, { method: 'DELETE' });
+                AppAPI.showAlert('globalAlert', 'Usuario eliminado.', 'success');
+                await cargarDatosSegunRol();
+            } catch (error) {
+                AppAPI.showAlert('globalAlert', error.message, 'danger');
+            }
+        });
+    });
 
-        const tdAcciones = document.createElement('td');
-        tdAcciones.className = 'text-end pe-3';
-        const divBtns = document.createElement('div');
-        divBtns.className = 'btn-group btn-group-sm';
+    const estudiantes = listaUsuarios.filter((u) => u.rol === 'estudiante' && u.activo);
+    document.getElementById('matEstudianteId').innerHTML =
+        estudiantes.map((e) => `<option value="${e.id}">${AppAPI.escapeHTML(e.codigo_universitario)} - ${AppAPI.escapeHTML(e.nombre)}</option>`).join('');
+    document.getElementById('matCursoId').innerHTML =
+        listaCursos.map((c) => `<option value="${c.id}">${AppAPI.escapeHTML(c.codigo)} - ${AppAPI.escapeHTML(c.nombre)} (${AppAPI.escapeHTML(c.periodo)} G-${AppAPI.escapeHTML(c.grupo)})</option>`).join('');
+}
 
-        const btnEdit = document.createElement('button');
-        btnEdit.type = 'button';
-        btnEdit.className = 'btn btn-outline-primary';
-        btnEdit.textContent = 'Editar';
-        btnEdit.addEventListener('click', () => cargarEnFormulario(curso));
+async function cargarMatriculasDocente() {
+    const res = await AppAPI.fetchJSON('/api/matriculas');
+    const mats = res.data || [];
+    const tbody = document.getElementById('tablaMatriculas');
 
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button';
-        btnDel.className = 'btn btn-outline-danger';
-        btnDel.textContent = 'Eliminar';
-        btnDel.addEventListener('click', () => eliminarAsignatura(curso.id, curso.nombre_curso));
+    if (mats.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">Sin matrículas registradas.</td></tr>';
+        return;
+    }
 
-        divBtns.append(btnEdit, btnDel);
-        tdAcciones.appendChild(divBtns);
+    tbody.innerHTML = mats.map((m) => `
+        <tr>
+            <td class="ps-3">
+                <div class="fw-bold text-dark">${AppAPI.escapeHTML(m.estudiante_nombre)}</div>
+                <div class="small text-secondary">CUI: ${AppAPI.escapeHTML(m.estudiante_codigo)} · ${AppAPI.escapeHTML(m.estudiante_email)}</div>
+            </td>
+            <td><code>${AppAPI.escapeHTML(m.curso_codigo)}</code> · ${AppAPI.escapeHTML(m.curso_nombre)}</td>
+            <td>${AppAPI.escapeHTML(m.periodo)} · G-${AppAPI.escapeHTML(m.grupo)}</td>
+            <td>${AppAPI.escapeHTML(m.docente_nombre || 'Sin asignar')}</td>
+            <td><span class="badge ${m.estado === 'activa' ? 'bg-success' : 'bg-secondary'}">${AppAPI.escapeHTML(m.estado)}</span></td>
+            <td class="text-end pe-3">
+                <button class="btn btn-outline-danger btn-sm btn-del-mat" data-id="${m.id}">Eliminar</button>
+            </td>
+        </tr>
+    `).join('');
 
-        tr.append(tdCurso, tdNotas, tdAcum, tdProy, tdAcciones);
-        coursesTableBody.appendChild(tr);
+    tbody.querySelectorAll('.btn-del-mat').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            if (!confirm('¿Eliminar esta matrícula y sus calificaciones?')) return;
+            try {
+                await AppAPI.fetchJSON(`/api/matriculas/${btn.dataset.id}`, { method: 'DELETE' });
+                AppAPI.showAlert('globalAlert', 'Matrícula eliminada.', 'success');
+                await cargarDatosSegunRol();
+            } catch (error) {
+                AppAPI.showAlert('globalAlert', error.message, 'danger');
+            }
+        });
     });
 }
 
-function cargarEnFormulario(curso) {
-    document.getElementById('cursoId').value = curso.id;
-    document.getElementById('nombre_curso').value = curso.nombre_curso;
-    document.getElementById('creditos').value = curso.creditos;
-    document.getElementById('nota_minima_aprobatoria').value = curso.nota_minima_aprobatoria;
+function bindEventListeners() {
+    document.getElementById('btnNuevoCurso').addEventListener('click', abrirModalNuevoCurso);
+    document.getElementById('filtroRolUsuario').addEventListener('change', cargarUsuarios);
 
-    document.getElementById('peso_parcial1').value = curso.peso_parcial1;
-    document.getElementById('nota_parcial1').value = curso.nota_parcial1 ?? '';
-    document.getElementById('peso_continua1').value = curso.peso_continua1;
-    document.getElementById('nota_continua1').value = curso.nota_continua1 ?? '';
+    document.querySelectorAll('.peso-curso-input').forEach((inp) => {
+        inp.addEventListener('input', actualizarSumaPesosCurso);
+    });
 
-    document.getElementById('peso_parcial2').value = curso.peso_parcial2;
-    document.getElementById('nota_parcial2').value = curso.nota_parcial2 ?? '';
-    document.getElementById('peso_continua2').value = curso.peso_continua2;
-    document.getElementById('nota_continua2').value = curso.nota_continua2 ?? '';
+    document.getElementById('curCatalogoSelect').addEventListener('change', (e) => {
+        const cat = catalogoCursos.find((c) => String(c.id) === e.target.value);
+        if (!cat) return;
+        document.getElementById('curCodigo').value = cat.codigo;
+        document.getElementById('curNombre').value = cat.nombre_curso;
+        document.getElementById('curCreditos').value = cat.creditos;
+        document.getElementById('curNotaMinima').value = cat.nota_minima_aprobatoria;
+        document.getElementById('curPesoP1').value = cat.peso_parcial1;
+        document.getElementById('curPesoC1').value = cat.peso_continua1;
+        document.getElementById('curPesoP2').value = cat.peso_parcial2;
+        document.getElementById('curPesoC2').value = cat.peso_continua2;
+        document.getElementById('curPesoF').value = cat.peso_final;
+        document.getElementById('curPesoC3').value = cat.peso_continua3;
+        actualizarSumaPesosCurso();
+    });
 
-    document.getElementById('peso_final').value = curso.peso_final;
-    document.getElementById('nota_final').value = curso.nota_final ?? '';
-    document.getElementById('peso_continua3').value = curso.peso_continua3;
-    document.getElementById('nota_continua3').value = curso.nota_continua3 ?? '';
+    document.getElementById('btnNuevoUsuario').addEventListener('click', () => {
+        document.getElementById('modalUsuarioTitle').textContent = 'Nuevo Usuario';
+        document.getElementById('formUsuario').reset();
+        document.getElementById('usrId').value = '';
+        document.getElementById('usrCarrera').value = 'Ingeniería de Sistemas';
+        document.getElementById('usrActivo').checked = true;
+        document.getElementById('usrPasswordHint').textContent = '(por defecto 123456 si se deja vacía)';
+        modalUsuarioBS.show();
+    });
 
-    formTitle.textContent = `Editando: ${curso.nombre_curso}`;
-    btnSaveCourse.textContent = 'Actualizar Asignatura';
-    btnCancelEdit.classList.remove('d-none');
-    actualizarSimuladorEnVivo();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('formUsuario').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('usrId').value;
+        const cui = document.getElementById('usrCodigo').value.trim();
+        if (cui.length !== 8 || /\s/.test(cui)) {
+            AppAPI.showAlert('globalAlert', 'El CUI es obligatorio y debe tener exactamente 8 caracteres.', 'warning');
+            return;
+        }
+        const payload = {
+            codigo_universitario: cui,
+            rol: document.getElementById('usrRol').value,
+            nombre: document.getElementById('usrNombre').value.trim(),
+            email: document.getElementById('usrEmail').value.trim(),
+            carrera: document.getElementById('usrCarrera').value,
+            password: document.getElementById('usrPassword').value,
+            activo: document.getElementById('usrActivo').checked
+        };
+
+        try {
+            if (id) {
+                await AppAPI.fetchJSON(`/api/usuarios/${id}`, { method: 'PUT', body: payload });
+            } else {
+                await AppAPI.fetchJSON('/api/usuarios', { method: 'POST', body: payload });
+            }
+            modalUsuarioBS.hide();
+            AppAPI.showAlert('globalAlert', 'Usuario guardado correctamente.', 'success');
+            await cargarDatosSegunRol();
+        } catch (error) {
+            AppAPI.showAlert('globalAlert', error.message, 'danger');
+        }
+    });
+
+    document.getElementById('formCurso').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('curId').value;
+        const payload = {
+            catalogo_id: document.getElementById('curCatalogoSelect').value || null,
+            codigo: document.getElementById('curCodigo').value.trim(),
+            nombre: document.getElementById('curNombre').value.trim(),
+            creditos: Number(document.getElementById('curCreditos').value),
+            periodo: document.getElementById('curPeriodo').value.trim(),
+            grupo: document.getElementById('curGrupo').value.trim(),
+            docente_id: document.getElementById('curDocenteId').value || null,
+            nota_minima_aprobatoria: Number(document.getElementById('curNotaMinima').value),
+            descripcion: document.getElementById('curDescripcion').value.trim(),
+            peso_parcial1: Number(document.getElementById('curPesoP1').value),
+            peso_continua1: Number(document.getElementById('curPesoC1').value),
+            peso_parcial2: Number(document.getElementById('curPesoP2').value),
+            peso_continua2: Number(document.getElementById('curPesoC2').value),
+            peso_final: Number(document.getElementById('curPesoF').value),
+            peso_continua3: Number(document.getElementById('curPesoC3').value)
+        };
+
+        try {
+            if (id) {
+                await AppAPI.fetchJSON(`/api/cursos/${id}`, { method: 'PUT', body: payload });
+            } else {
+                await AppAPI.fetchJSON('/api/cursos', { method: 'POST', body: payload });
+            }
+            modalCursoBS.hide();
+            AppAPI.showAlert('globalAlert', 'Curso guardado correctamente.', 'success');
+            await cargarDatosSegunRol();
+        } catch (error) {
+            AppAPI.showAlert('globalAlert', error.message, 'danger');
+        }
+    });
+
+    document.getElementById('formDocenteMatricula').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            await AppAPI.fetchJSON('/api/matriculas', {
+                method: 'POST',
+                body: {
+                    estudiante_id: Number(document.getElementById('matEstudianteId').value),
+                    curso_id: Number(document.getElementById('matCursoId').value)
+                }
+            });
+            AppAPI.showAlert('globalAlert', 'Matrícula registrada con éxito.', 'success');
+            await cargarDatosSegunRol();
+        } catch (error) {
+            AppAPI.showAlert('globalAlert', error.message, 'danger');
+        }
+    });
 }
 
-function limpiarFormulario() {
-    courseForm.reset();
-    document.getElementById('cursoId').value = '';
-    if (selectorCatalogoSistemas) selectorCatalogoSistemas.value = '';
-    document.getElementById('creditos').value = 4;
-    document.getElementById('nota_minima_aprobatoria').value = 10.5;
-    document.getElementById('peso_parcial1').value = 17;
-    document.getElementById('peso_continua1').value = 13;
-    document.getElementById('peso_parcial2').value = 17;
-    document.getElementById('peso_continua2').value = 13;
-    document.getElementById('peso_final').value = 23;
-    document.getElementById('peso_continua3').value = 17;
-
-    formTitle.textContent = 'Registrar Asignatura y Simular Notas';
-    btnSaveCourse.textContent = 'Guardar Asignatura';
-    btnCancelEdit.classList.add('d-none');
-    actualizarSimuladorEnVivo();
-}
-
-btnCancelEdit.addEventListener('click', limpiarFormulario);
-btnRefresh.addEventListener('click', cargarAsignaturas);
-
-courseForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const id = document.getElementById('cursoId').value;
-    const valOrNull = (elId) => {
-        const v = document.getElementById(elId).value.trim();
-        return v === '' ? null : Number(v);
-    };
-
-    const payload = {
-        nombre_curso: document.getElementById('nombre_curso').value.trim(),
-        creditos: Number(document.getElementById('creditos').value),
-        nota_minima_aprobatoria: Number(document.getElementById('nota_minima_aprobatoria').value),
-        peso_parcial1: Number(document.getElementById('peso_parcial1').value),
-        nota_parcial1: valOrNull('nota_parcial1'),
-        peso_continua1: Number(document.getElementById('peso_continua1').value),
-        nota_continua1: valOrNull('nota_continua1'),
-        peso_parcial2: Number(document.getElementById('peso_parcial2').value),
-        nota_parcial2: valOrNull('nota_parcial2'),
-        peso_continua2: Number(document.getElementById('peso_continua2').value),
-        nota_continua2: valOrNull('nota_continua2'),
-        peso_final: Number(document.getElementById('peso_final').value),
-        nota_final: valOrNull('nota_final'),
-        peso_continua3: Number(document.getElementById('peso_continua3').value),
-        nota_continua3: valOrNull('nota_continua3')
-    };
-
-    btnSaveCourse.disabled = true;
-
-    try {
-        const url = id ? `/api/asignaturas/${id}` : '/api/asignaturas';
-        const method = id ? 'PUT' : 'POST';
-
-        const result = await peticionAPI(url, {
-            method,
-            body: JSON.stringify(payload)
-        });
-
-        mostrarMensaje(result.message, 'success');
-        limpiarFormulario();
-        await cargarAsignaturas();
-    } catch (error) {
-        mostrarMensaje(error.message, 'danger');
-    } finally {
-        btnSaveCourse.disabled = false;
-    }
-});
-
-async function eliminarAsignatura(id, nombre) {
-    if (!confirm(`¿Estás seguro de eliminar la asignatura "${nombre}"?`)) {
-        return;
-    }
-    try {
-        const result = await peticionAPI(`/api/asignaturas/${id}`, {
-            method: 'DELETE'
-        });
-        mostrarMensaje(result.message, 'success');
-        await cargarAsignaturas();
-    } catch (error) {
-        mostrarMensaje(error.message, 'danger');
-    }
-}
-
-btnLogout.addEventListener('click', async () => {
-    try {
-        await peticionAPI('/api/auth/logout', { method: 'POST' });
-        window.location.replace('/');
-    } catch (error) {
-        mostrarMensaje(error.message, 'danger');
-    }
-});
-
-cargarPerfilUsuario();
-cargarCatalogoSistemas();
-cargarAsignaturas();
-actualizarSimuladorEnVivo();
+initDashboard();
