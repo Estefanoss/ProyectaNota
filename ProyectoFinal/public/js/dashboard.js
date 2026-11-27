@@ -125,7 +125,6 @@ function actualizarSimuladorEnVivo() {
     const pEx3 = Number(document.getElementById('peso_final').value) || 0;
     const pEc3 = Number(document.getElementById('peso_continua3').value) || 0;
 
-    // Actualizar subtotales visuales por Fase
     document.getElementById('subtotalFase1').textContent = `Total Fase 1: ${Number((pEx1 + pEc1).toFixed(1))}%`;
     document.getElementById('subtotalFase2').textContent = `Total Fase 2: ${Number((pEx2 + pEc2).toFixed(1))}%`;
     document.getElementById('subtotalFase3').textContent = `Total Fase 3: ${Number((pEx3 + pEc3).toFixed(1))}%`;
