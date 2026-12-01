@@ -1,4 +1,4 @@
-const db = require('../db');
+const db = require('../config/db');
 
 async function verificarAccesoCurso(user, cursoId, requiereEdicion = false) {
     const cursoRes = await db.query('SELECT id, docente_id FROM cursos WHERE id = $1', [cursoId]);

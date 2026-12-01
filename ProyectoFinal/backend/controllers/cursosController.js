@@ -1,4 +1,4 @@
-const db = require('../db');
+const db = require('../config/db');
 const { validarPesos } = require('../utils/calculadoraNotas');
 
 // Listar cursos según rol (Profesor ve y gestiona cursos; Estudiante ve sus matriculados o la oferta con ?scope=disponibles)

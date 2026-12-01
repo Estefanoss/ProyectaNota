@@ -1,4 +1,4 @@
-const db = require('../db');
+const db = require('../config/db');
 const { calcularMetricasCurso, validarNotasSeisFases } = require('../utils/calculadoraNotas');
 
 const MAPA_COLUMNA_COMPONENTE = {

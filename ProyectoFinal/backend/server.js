@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
-const db = require('./db');
+const db = require('./config/db');
 
 const authRoutes = require('./routes/authRoutes');
 const usuariosRoutes = require('./routes/usuariosRoutes');
@@ -42,28 +42,28 @@ app.use(
     })
 );
 
-app.use('/css', express.static(path.join(__dirname, 'public', 'css')));
-app.use('/js', express.static(path.join(__dirname, 'public', 'js')));
+app.use('/css', express.static(path.join(__dirname, '..', 'frontend', 'css')));
+app.use('/js', express.static(path.join(__dirname, '..', 'frontend', 'js')));
 app.use('/uploads', requireAuth, express.static(path.join(__dirname, 'uploads')));
 
 app.get(['/', '/index.html'], (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
 });
 
 app.get('/register.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'register.html'));
+    res.sendFile(path.join(__dirname, '..', 'frontend', 'register.html'));
 });
 
 app.get('/dashboard.html', requireAuth, (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+    res.sendFile(path.join(__dirname, '..', 'frontend', 'dashboard.html'));
 });
 
 app.get('/curso.html', requireAuth, (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'curso.html'));
+    res.sendFile(path.join(__dirname, '..', 'frontend', 'curso.html'));
 });
 
 app.get('/calculadora.html', requireAuth, (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'calculadora.html'));
+    res.sendFile(path.join(__dirname, '..', 'frontend', 'calculadora.html'));
 });
 
 app.get('/api/health', async (req, res) => {

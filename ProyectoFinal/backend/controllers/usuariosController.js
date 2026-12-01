@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const db = require('../db');
+const db = require('../config/db');
 const { CARRERAS_INGENIERIA_UNSA } = require('../utils/calculadoraNotas');
 
 // Listar usuarios (Solo Profesor/Docente)

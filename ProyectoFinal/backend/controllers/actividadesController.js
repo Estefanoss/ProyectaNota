@@ -1,4 +1,4 @@
-const db = require('../db');
+const db = require('../config/db');
 
 const COMPONENTES_VALIDOS = ['parcial1', 'continua1', 'parcial2', 'continua2', 'final', 'continua3'];
 
