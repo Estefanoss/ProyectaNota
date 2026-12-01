@@ -33,7 +33,7 @@ async function initCalculadora() {
         return;
     }
 
-    await Promise.all([cargarSimuladorAula(), cargarCatalogoSistemas(), cargarAsignaturas()]);
+    await Promise.all([cargarSimuladorAula(), cargarAsignaturas()]);
     actualizarSimuladorEnVivo();
 
     if (cursosAulaSimulados.length === 0) {
@@ -284,7 +284,7 @@ async function cargarCatalogoSistemas() {
     }
 }
 
-selectorCatalogoSistemas.addEventListener('change', (e) => {
+if (selectorCatalogoSistemas) selectorCatalogoSistemas.addEventListener('change', (e) => {
     const codigoSeleccionado = e.target.value;
     if (!codigoSeleccionado) return;
 

@@ -3,11 +3,15 @@ const alertMessage = document.getElementById('alertMessage');
 const btnRegister = document.getElementById('btnRegister');
 const codigoDocenteGroup = document.getElementById('codigoDocenteGroup');
 const codigoDocenteInput = document.getElementById('codigo_docente');
+const cuiGroup = document.getElementById('cuiGroup');
+const cuiInput = document.getElementById('codigo_universitario');
+const emailInput = document.getElementById('email');
 const rolRadios = document.querySelectorAll('input[name="rolRegister"]');
 
-function actualizarCampoDocente() {
+function actualizarCamposPorRol() {
     const rolRadio = document.querySelector('input[name="rolRegister"]:checked');
     const esDocente = rolRadio && rolRadio.value === 'docente';
+
     if (codigoDocenteGroup) {
         codigoDocenteGroup.classList.toggle('d-none', !esDocente);
     }
@@ -15,34 +19,48 @@ function actualizarCampoDocente() {
         codigoDocenteInput.required = esDocente;
         if (!esDocente) codigoDocenteInput.value = '';
     }
+
+    if (cuiGroup) {
+        cuiGroup.classList.toggle('d-none', esDocente);
+    }
+    if (cuiInput) {
+        cuiInput.required = !esDocente;
+        if (esDocente) cuiInput.value = '';
+    }
+
+    if (emailInput) {
+        emailInput.placeholder = esDocente ? 'profesor@unsa.edu.pe' : 'estudiante@unsa.edu.pe';
+    }
 }
 
-rolRadios.forEach((radio) => radio.addEventListener('change', actualizarCampoDocente));
-actualizarCampoDocente();
+rolRadios.forEach((radio) => radio.addEventListener('change', actualizarCamposPorRol));
+actualizarCamposPorRol();
 
 registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const rolRadio = document.querySelector('input[name="rolRegister"]:checked');
     const rol = rolRadio ? rolRadio.value : 'estudiante';
-    const codigo_universitario = document.getElementById('codigo_universitario').value.trim();
+    const codigo_universitario = cuiInput ? cuiInput.value.trim() : '';
     const nombre = document.getElementById('nombre').value.trim();
-    const email = document.getElementById('email').value.trim();
+    const email = emailInput.value.trim();
     const carrera = document.getElementById('carrera').value;
     const password = document.getElementById('password').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
     const codigo_docente = codigoDocenteInput ? codigoDocenteInput.value.trim() : '';
 
-    if (!codigo_universitario || !nombre || !email || !carrera || !password) {
+    if (!nombre || !email || !carrera || !password) {
         AppAPI.showAlert(alertMessage, 'Todos los campos son obligatorios.', 'warning');
         return;
     }
+    if (rol === 'estudiante') {
+        if (!codigo_universitario || codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
+            AppAPI.showAlert(alertMessage, 'El CUI es obligatorio para estudiantes y debe tener exactamente 8 caracteres sin espacios.', 'warning');
+            return;
+        }
+    }
     if (rol === 'docente' && !codigo_docente) {
         AppAPI.showAlert(alertMessage, 'Debes ingresar el código de autorización docente.', 'warning');
-        return;
-    }
-    if (codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
-        AppAPI.showAlert(alertMessage, 'El CUI es obligatorio y debe tener exactamente 8 caracteres sin espacios.', 'warning');
         return;
     }
     if (password.length < 6) {
@@ -58,8 +76,10 @@ registerForm.addEventListener('submit', async (e) => {
     btnRegister.textContent = 'Registrando cuenta...';
 
     try {
-        const payload = { rol, codigo_universitario, nombre, email, carrera, password };
-        if (rol === 'docente') {
+        const payload = { rol, nombre, email, carrera, password };
+        if (rol === 'estudiante') {
+            payload.codigo_universitario = codigo_universitario;
+        } else {
             payload.codigo_docente = codigo_docente;
         }
         await AppAPI.fetchJSON('/api/auth/register', {
@@ -68,7 +88,7 @@ registerForm.addEventListener('submit', async (e) => {
         });
         AppAPI.showAlert(alertMessage, 'Cuenta creada con éxito. Redirigiendo al inicio de sesión...', 'success');
         registerForm.reset();
-        actualizarCampoDocente();
+        actualizarCamposPorRol();
         setTimeout(() => window.location.assign('/'), 1200);
     } catch (error) {
         AppAPI.showAlert(alertMessage, error.message, 'danger');

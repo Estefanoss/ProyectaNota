@@ -17,7 +17,7 @@ exports.getUsuarios = async (req, res, next) => {
         }
         if (q) {
             params.push(q);
-            condiciones.push(`(LOWER(nombre) LIKE $${params.length} OR LOWER(email) LIKE $${params.length} OR LOWER(TRIM(codigo_universitario)) LIKE $${params.length})`);
+            condiciones.push(`(LOWER(nombre) LIKE $${params.length} OR LOWER(email) LIKE $${params.length} OR LOWER(COALESCE(TRIM(codigo_universitario), '')) LIKE $${params.length})`);
         }
 
         const whereClause = condiciones.length > 0 ? `WHERE ${condiciones.join(' AND ')}` : '';
@@ -50,8 +50,12 @@ exports.createUsuario = async (req, res, next) => {
         rol = String(rol || 'estudiante').trim().toLowerCase();
         password = String(password || '123456');
 
-        if (!codigo_universitario || codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
-            return res.status(400).json({ status: 'fail', message: 'El CUI es obligatorio y debe tener exactamente 8 caracteres.' });
+        if (rol === 'estudiante') {
+            if (!codigo_universitario || codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
+                return res.status(400).json({ status: 'fail', message: 'El CUI es obligatorio para estudiantes y debe tener exactamente 8 caracteres.' });
+            }
+        } else {
+            codigo_universitario = null;
         }
         if (!nombre || !email) {
             return res.status(400).json({ status: 'fail', message: 'Nombre y correo son obligatorios.' });
@@ -101,8 +105,12 @@ exports.updateUsuario = async (req, res, next) => {
         rol = String(rol || 'estudiante').trim().toLowerCase();
         activo = activo === undefined ? true : Boolean(activo);
 
-        if (!codigo_universitario || codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
-            return res.status(400).json({ status: 'fail', message: 'El CUI es obligatorio y debe tener exactamente 8 caracteres.' });
+        if (rol === 'estudiante') {
+            if (!codigo_universitario || codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
+                return res.status(400).json({ status: 'fail', message: 'El CUI es obligatorio para estudiantes y debe tener exactamente 8 caracteres.' });
+            }
+        } else {
+            codigo_universitario = null;
         }
         if (!nombre || !email) {
             return res.status(400).json({ status: 'fail', message: 'Nombre y correo son obligatorios.' });

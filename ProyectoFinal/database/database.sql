@@ -1,7 +1,7 @@
 -- 1. USUARIOS (Solo roles: docente y estudiante; CUI obligatorio de 8 caracteres)
 CREATE TABLE IF NOT EXISTS usuarios (
     id SERIAL PRIMARY KEY,
-    codigo_universitario CHAR(8) UNIQUE NOT NULL CHECK (CHAR_LENGTH(TRIM(codigo_universitario)) = 8),
+    codigo_universitario CHAR(8) UNIQUE,
     nombre VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     carrera VARCHAR(80) NOT NULL DEFAULT 'Ingeniería de Sistemas',
@@ -18,13 +18,13 @@ ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT TR
 
 UPDATE usuarios
 SET codigo_universitario = LPAD(id::text, 8, '0')
-WHERE codigo_universitario IS NULL OR CHAR_LENGTH(TRIM(codigo_universitario)) <> 8;
+WHERE rol = 'estudiante' AND (codigo_universitario IS NULL OR CHAR_LENGTH(TRIM(codigo_universitario)) <> 8);
 
 UPDATE usuarios
 SET rol = 'docente'
 WHERE rol NOT IN ('docente', 'estudiante');
 
-ALTER TABLE usuarios ALTER COLUMN codigo_universitario SET NOT NULL;
+ALTER TABLE usuarios ALTER COLUMN codigo_universitario DROP NOT NULL;
 
 DO $$
 BEGIN
@@ -37,9 +37,17 @@ END $$;
 
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_usuarios_cui_len') THEN
-        ALTER TABLE usuarios ADD CONSTRAINT chk_usuarios_cui_len CHECK (CHAR_LENGTH(TRIM(codigo_universitario)) = 8);
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'usuarios_codigo_universitario_check') THEN
+        ALTER TABLE usuarios DROP CONSTRAINT usuarios_codigo_universitario_check;
     END IF;
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_usuarios_cui_len') THEN
+        ALTER TABLE usuarios DROP CONSTRAINT chk_usuarios_cui_len;
+    END IF;
+    ALTER TABLE usuarios ADD CONSTRAINT chk_usuarios_cui_len CHECK (
+        (rol = 'docente' AND (codigo_universitario IS NULL OR CHAR_LENGTH(TRIM(codigo_universitario)) = 8))
+        OR
+        (rol = 'estudiante' AND codigo_universitario IS NOT NULL AND CHAR_LENGTH(TRIM(codigo_universitario)) = 8)
+    );
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 

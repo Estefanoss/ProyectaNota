@@ -1,6 +1,19 @@
 const loginForm = document.getElementById('loginForm');
 const alertMessage = document.getElementById('alertMessage');
 const btnSubmit = document.getElementById('btnSubmit');
+const emailInput = document.getElementById('email');
+const rolLoginRadios = document.querySelectorAll('input[name="rolLogin"]');
+
+function actualizarPlaceholderCorreoLogin() {
+    const rolRadio = document.querySelector('input[name="rolLogin"]:checked');
+    const esDocente = rolRadio && rolRadio.value === 'docente';
+    if (emailInput) {
+        emailInput.placeholder = esDocente ? 'profesor@unsa.edu.pe' : 'estudiante@unsa.edu.pe';
+    }
+}
+
+rolLoginRadios.forEach((radio) => radio.addEventListener('change', actualizarPlaceholderCorreoLogin));
+actualizarPlaceholderCorreoLogin();
 
 async function verificarSesionActiva() {
     try {
@@ -13,7 +26,7 @@ async function verificarSesionActiva() {
 
 loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = document.getElementById('email').value.trim();
+    const email = emailInput.value.trim();
     const password = document.getElementById('password').value;
     const rolRadio = document.querySelector('input[name="rolLogin"]:checked');
     const rol = rolRadio ? rolRadio.value : 'estudiante';

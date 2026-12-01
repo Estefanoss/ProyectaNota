@@ -28,7 +28,7 @@ async function initDashboard() {
 function renderHeader() {
     const rolLabel = currentUser.rol === 'docente' ? 'Profesor' : 'Estudiante';
     document.getElementById('userNameDisplay').textContent = `${currentUser.nombre} (${rolLabel})`;
-    document.getElementById('userMetaDisplay').textContent = `CUI: ${currentUser.codigo_universitario} · ${currentUser.carrera}`;
+    document.getElementById('userMetaDisplay').textContent = currentUser.codigo_universitario ? `CUI: ${currentUser.codigo_universitario} · ${currentUser.carrera}` : `${currentUser.carrera}`;
 }
 
 function configurarVistasPorRol() {
@@ -162,7 +162,7 @@ function poblarSelectDocentes() {
     const sel = document.getElementById('curDocenteId');
     const docentes = listaUsuarios.filter((u) => u.rol === 'docente');
     sel.innerHTML = '<option value="">-- Sin asignar --</option>' +
-        docentes.map((d) => `<option value="${d.id}">${AppAPI.escapeHTML(d.nombre)} (CUI: ${AppAPI.escapeHTML(d.codigo_universitario)})</option>`).join('');
+        docentes.map((d) => `<option value="${d.id}">${AppAPI.escapeHTML(d.nombre)} (${AppAPI.escapeHTML(d.codigo_universitario ? 'CUI: ' + d.codigo_universitario : d.email)})</option>`).join('');
 }
 
 function abrirModalNuevoCurso() {
@@ -327,7 +327,7 @@ async function cargarUsuarios() {
     const tbody = document.getElementById('tablaUsuarios');
     tbody.innerHTML = rows.map((u) => `
         <tr>
-            <td class="ps-3"><code>${AppAPI.escapeHTML(u.codigo_universitario)}</code></td>
+            <td class="ps-3"><code>${u.codigo_universitario ? AppAPI.escapeHTML(u.codigo_universitario) : 'N/A'}</code></td>
             <td class="fw-bold text-dark">${AppAPI.escapeHTML(u.nombre)}</td>
             <td>${AppAPI.escapeHTML(u.email)}</td>
             <td class="small">${AppAPI.escapeHTML(u.carrera)}</td>
@@ -457,14 +457,15 @@ function bindEventListeners() {
     document.getElementById('formUsuario').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('usrId').value;
+        const rolSeleccionado = document.getElementById('usrRol').value;
         const cui = document.getElementById('usrCodigo').value.trim();
-        if (cui.length !== 8 || /\s/.test(cui)) {
-            AppAPI.showAlert('globalAlert', 'El CUI es obligatorio y debe tener exactamente 8 caracteres.', 'warning');
+        if (rolSeleccionado === 'estudiante' && (cui.length !== 8 || /\s/.test(cui))) {
+            AppAPI.showAlert('globalAlert', 'El CUI es obligatorio para estudiantes y debe tener exactamente 8 caracteres.', 'warning');
             return;
         }
         const payload = {
-            codigo_universitario: cui,
-            rol: document.getElementById('usrRol').value,
+            codigo_universitario: rolSeleccionado === 'estudiante' ? cui : null,
+            rol: rolSeleccionado,
             nombre: document.getElementById('usrNombre').value.trim(),
             email: document.getElementById('usrEmail').value.trim(),
             carrera: document.getElementById('usrCarrera').value,

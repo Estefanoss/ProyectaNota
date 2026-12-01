@@ -15,17 +15,10 @@ exports.register = async (req, res, next) => {
         rol = String(rol || 'estudiante').trim().toLowerCase();
         password = String(password || '');
 
-        if (!codigo_universitario || !nombre || !email || !carrera || !password) {
+        if (!nombre || !email || !carrera || !password) {
             return res.status(400).json({
                 status: 'fail',
-                message: 'CUI, nombre, correo, carrera y contraseña son obligatorios.'
-            });
-        }
-
-        if (codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
-            return res.status(400).json({
-                status: 'fail',
-                message: 'El CUI debe tener exactamente 8 caracteres sin espacios.'
+                message: 'Nombre, correo, carrera y contraseña son obligatorios.'
             });
         }
 
@@ -43,7 +36,15 @@ exports.register = async (req, res, next) => {
             });
         }
 
-        if (rol === 'docente') {
+        if (rol === 'estudiante') {
+            if (!codigo_universitario || codigo_universitario.length !== 8 || /\s/.test(codigo_universitario)) {
+                return res.status(400).json({
+                    status: 'fail',
+                    message: 'El CUI es obligatorio para estudiantes y debe tener exactamente 8 caracteres sin espacios.'
+                });
+            }
+        } else {
+            codigo_universitario = null;
             const codigoEsperado = String(process.env.CODIGO_DOCENTE || 'UNSA_DOCENTE_2026').trim();
             const codigoRecibido = String(codigo_docente || '').trim();
             if (!codigoRecibido || codigoRecibido !== codigoEsperado) {
@@ -72,15 +73,17 @@ exports.register = async (req, res, next) => {
             });
         }
 
-        const existeCui = await db.query(
-            'SELECT id FROM usuarios WHERE LOWER(TRIM(codigo_universitario)) = LOWER($1)',
-            [codigo_universitario]
-        );
-        if (existeCui.rows.length > 0) {
-            return res.status(409).json({
-                status: 'fail',
-                message: 'El CUI ingresado ya está registrado.'
-            });
+        if (codigo_universitario) {
+            const existeCui = await db.query(
+                'SELECT id FROM usuarios WHERE LOWER(TRIM(codigo_universitario)) = LOWER($1)',
+                [codigo_universitario]
+            );
+            if (existeCui.rows.length > 0) {
+                return res.status(409).json({
+                    status: 'fail',
+                    message: 'El CUI ingresado ya está registrado.'
+                });
+            }
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
