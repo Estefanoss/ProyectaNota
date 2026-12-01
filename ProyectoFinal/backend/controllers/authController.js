@@ -1,12 +1,12 @@
 const bcrypt = require('bcryptjs');
-const db = require('../db');
+const db = require('../config/db');
 const { CARRERAS_INGENIERIA_UNSA } = require('../utils/calculadoraNotas');
 
 // 1. REGISTRO (POST /api/auth/register)
 // CUI obligatorio de 8 caracteres, carrera de Ingeniería UNSA y rol estudiante o docente
 exports.register = async (req, res, next) => {
     try {
-        let { nombre, email, carrera, codigo_universitario, rol, password } = req.body;
+        let { nombre, email, carrera, codigo_universitario, rol, password, codigo_docente } = req.body;
 
         nombre = String(nombre || '').trim();
         email = String(email || '').trim().toLowerCase();
@@ -41,6 +41,17 @@ exports.register = async (req, res, next) => {
                 status: 'fail',
                 message: 'Tipo de cuenta inválido. Selecciona Estudiante o Profesor.'
             });
+        }
+
+        if (rol === 'docente') {
+            const codigoEsperado = String(process.env.CODIGO_DOCENTE || 'UNSA_DOCENTE_2026').trim();
+            const codigoRecibido = String(codigo_docente || '').trim();
+            if (!codigoRecibido || codigoRecibido !== codigoEsperado) {
+                return res.status(403).json({
+                    status: 'fail',
+                    message: 'Código de autorización docente inválido. Solicita la clave institucional al administrador.'
+                });
+            }
         }
 
         if (password.length < 6 || Buffer.byteLength(password, 'utf8') > 72) {
